@@ -30,7 +30,7 @@ const DIA_SCHEMA = {
     'concreto, OMITE el campo (no mandes 0, null ni un array).',
 };
 
-export const TOOLS: Anthropic.Tool[] = [
+const TOOLS_BASE: Anthropic.Tool[] = [
   {
     name: 'obtener_planes_disponibles',
     description:
@@ -181,7 +181,8 @@ export const TOOLS: Anthropic.Tool[] = [
       'Si pidió "días denegados y %", devuelve "- Días denegados: 133\\n- % denegado: 41.6%" — NUNCA ' +
       'incluyas "Días aprobados: 187", "Días recuperados: 3", ni el desglose "(133 ÷ 320)" a menos que ' +
       'el usuario los pida explícitamente. Ignora los campos extra que devuelva la tool. Si la tool ' +
-      'trae aprobados/denegados/recuperados y el usuario solo pidió denegados, devuelve SOLO denegados.\n\n' +
+      'trae aprobados/denegados/recuperados y el usuario solo pidió denegados, devuelve SOLO denegados. ' +
+      'NO agregues totales globales, promedios, comparaciones ni conclusiones: solo lo pedido.\n\n' +
       'CÓMO ELEGIR EL "MENOR" / "MAYOR" (ranking por hospital):\n' +
       '  • `porHospital[]` NO viene ordenado por la métrica (viene por días de estancia). Para "qué ' +
       'hospital tiene la MENOR cantidad / el MENOR % denegado" RECORRÉ TODOS los elementos y compará: ' +
@@ -317,7 +318,12 @@ export const TOOLS: Anthropic.Tool[] = [
       'Aunque tengas varias entradas (`items[]` o `itemsPorPlan[]`), NO las pongas en un bloque ' +
       'con columnas; usa SIEMPRE una lista con guion. Ejemplo correcto: "- Hospital San Lucas — ' +
       'concepto "Criterio de Alta", 87 días denegados."; si hay varias, una línea por ' +
-      'concepto. Si agrupas por plan, una sección por plan (encabezado en <b>) y dentro la lista con guion.',
+      'concepto. Si agrupas por plan, una sección por plan (encabezado en <b>) y dentro la lista con guion.\n\n' +
+      'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): el ranking se mide por DÍAS DENEGADOS ' +
+      '(`totalDiasDenegados`). Mostrá SOLO la métrica que pidió el usuario: si ' +
+      'pidió "qué concepto denegó más días", una línea por concepto con SUS ' +
+      'días denegados y NADA más (ni montos, ni los otros porcentajes, ni un ' +
+      'total). Ignorá los campos extra.',
     input_schema: {
       type: 'object',
       properties: {
@@ -427,7 +433,12 @@ export const TOOLS: Anthropic.Tool[] = [
       'bloque con columnas; usa SIEMPRE una lista con guion. Ejemplo correcto: "- Hospital San ' +
       'Lucas — concepto "Criterio de Alta", total días denegados 87."; si hay varias, una línea ' +
       'por concepto. El ganador absoluto (`masDiasDenegadosGlobal`) va primero con su cifra en ' +
-      '<b>. Si agrupas por plan, una sección por plan (encabezado en <b>) y dentro la lista con guion.',
+      '<b>. Si agrupas por plan, una sección por plan (encabezado en <b>) y dentro la lista con guion.\n\n' +
+      'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): el ranking se mide por DÍAS DENEGADOS ' +
+      '(`totalDiasDenegados`). Mostrá SOLO la métrica que pidió el usuario: si ' +
+      'pidió "qué concepto genera más días denegados", una línea por concepto ' +
+      'con SUS días denegados y NADA más (ni montos, ni porcentajes, ni un ' +
+      'total). Ignorá los campos extra.',
     input_schema: {
       type: 'object',
       properties: {
@@ -552,7 +563,12 @@ export const TOOLS: Anthropic.Tool[] = [
       'montos vienen agregados, una sola línea con el total. Al presentar los montos al usuario, ' +
       'usa los términos "facturación perdida" (`facturacionPerdida`), "facturación final" ' +
       '(`facturacionFinal`) y "facturación esperada" (`facturacionEsperada`) — NUNCA los llames ' +
-      '"potencial recuperable".',
+      '"potencial recuperable".\n\n' +
+      'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): muestra SOLO las métricas que el usuario pidió en su ' +
+      'mensaje. Si pidió "dinero perdido por plan médico", devuelve "- Plan MMM Vital — monto ' +
+      'perdido $13,200.00" por plan — NUNCA incluyas aprobado, denegado, recuperado, facturado, ' +
+      'esperada, %, ni un total global, aunque la tool los devuelva. Ignora los campos extra. ' +
+      'NO agregues comparaciones ni conclusiones: solo lo pedido.',
     input_schema: {
       type: 'object',
       properties: {
@@ -683,7 +699,8 @@ export const TOOLS: Anthropic.Tool[] = [
       'usuario pidió en su mensaje. Si pidió "monto perdido y plan", devuelve ' +
       '"- Concepto X — monto $Y\n- Plan Z — monto $W" — NUNCA incluyas ' +
       'cantidad de registros, días denegados, ni tasa de recuperación a menos ' +
-      'que el usuario los pida explícitamente.',
+      'que el usuario los pida explícitamente. NO agregues totales globales, ' +
+      'comparaciones entre Conceptos/Planes, ni conclusiones: solo lo pedido.',
     input_schema: {
       type: 'object',
       properties: {
@@ -839,7 +856,11 @@ export const TOOLS: Anthropic.Tool[] = [
       '  • Si `items` viene vacío, NO inventes determinaciones: decí que en ese período no hubo días ' +
       'denegados ni dinero perdido para los filtros indicados.\n' +
       '  • Si el usuario pregunta por un hospital concreto, usá la tool `consultar_determinacion_adversa_monto` ' +
-      '(partida por hospital) en vez de esta.',
+      '(partida por hospital) en vez de esta.\n\n' +
+      'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): cada item trae `diasDenegados`, `facturacionPerdida` y tres ' +
+      'porcentajes. Mostrá SOLO lo que el usuario pidió: si pidió "qué determinación costó más en ' +
+      'dinero", una línea por determinación con SU monto perdido y NADA más (ni días, ni los otros ' +
+      'porcentajes, ni un total). Ignorá los campos extra.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1107,7 +1128,12 @@ export const TOOLS: Anthropic.Tool[] = [
       '`hospitales[]`; con 2 los médicos cuelgan de la RAÍZ (`medicos[]`), cada ' +
       'médico trae `planes[]` (y dentro de cada plan sus `hospitales[]`) y ' +
       'además `hospitales[]` con su TOTAL por hospital. No busques médicos en el ' +
-      'mismo nivel en los dos modos.',
+      'mismo nivel en los dos modos.\n\n' +
+      'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): `totales` trae MUCHOS KPIs (días ' +
+      'aprobados/denegados/recuperados, montos facturados/perdidos/recuperados, ' +
+      'número de casos, %, estancia). Mostrá SOLO la métrica que pidió el usuario: ' +
+      'si pidió "qué médico denegó más días", una línea por médico con SUS días ' +
+      'denegados y NADA más. Ignorá los KPIs sobrantes.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1229,7 +1255,11 @@ export const TOOLS: Anthropic.Tool[] = [
       'considerando TODOS los planes aplicables (global sin filtro de plan).\n\n' +
       'FORMATO DE SALIDA: usa SOLO <b>, <i>, <code>, <a> y listas simples con ' +
       'guion (una línea por concepto). NUNCA uses <pre>, <table>, <ul>, <li>, ' +
-      '<br>, ni columnas alineadas.',
+      '<br>, ni columnas alineadas.\n\n' +
+      'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): cada concepto trae días denegados, ' +
+      'dinero perdido y porcentajes. Mostrá SOLO la métrica que pidió el ' +
+      'usuario: si pidió "qué concepto deniega más del Dr. X", una línea por ' +
+      'concepto con SUS días denegados y NADA más. Ignorá los campos extra.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1412,7 +1442,12 @@ export const TOOLS: Anthropic.Tool[] = [
       'de `hospitales[]`; con 2 y con 3 los manejadores cuelgan de la RAÍZ ' +
       '(`manejadores[]`) y, debajo, vienen los `hospitales[]` (modo 2) o los ' +
       '`planes[]` (modo 3, que a su vez traen sus `hospitales[]`). No busques ' +
-      'manejadores en el mismo nivel en los tres modos.',
+      'manejadores en el mismo nivel en los tres modos.\n\n' +
+      'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): los totales traen MUCHOS KPIs ' +
+      '(días aprobados/denegados/recuperados, montos, número de casos, %, ' +
+      'estancia). Mostrá SOLO la métrica que pidió el usuario: si pidió "qué ' +
+      'manejador perdió más dinero", una línea por manejador con SU monto ' +
+      'perdido y NADA más. Ignorá los KPIs sobrantes.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1549,7 +1584,11 @@ export const TOOLS: Anthropic.Tool[] = [
       'considerando TODOS los planes aplicables (global sin filtro de plan).\\n\\n' +
       'FORMATO DE SALIDA: usa SOLO <b>, <i>, <code>, <a> y listas simples ' +
       'con guion (una línea por concepto). NUNCA uses <pre>, <table>, <ul>, ' +
-      '<li>, <br>, ni columnas alineadas.',
+      '<li>, <br>, ni columnas alineadas.\n\n' +
+      'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): cada concepto trae días denegados, ' +
+      'dinero perdido y porcentajes. Mostrá SOLO la métrica que pidió el ' +
+      'usuario: si pidió "qué concepto deniega más del manejador X", una línea ' +
+      'por concepto con SUS días denegados y NADA más. Ignorá los campos extra.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1688,7 +1727,13 @@ export const TOOLS: Anthropic.Tool[] = [
       'usuario pregunta por el "% de pérdida", lee directamente el campo ' +
       '`porcentajeFacturacionPerdida` del payload — NO lo calcules dividiendo ' +
       'facturacionPerdida entre facturacionFinal ni sumando nada. El techo ' +
-      'facturable ya viene como `facturacionEsperada` en `totales`: NO lo inventes.',
+      'facturable ya viene como `facturacionEsperada` en `totales`: NO lo inventes.\n\n' +
+      'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): cada manejador trae varios montos ' +
+      '(final, perdido, recuperado) y varios porcentajes. Mostrá SOLO la ' +
+      'métrica que pidió el usuario: si pidió "cuánto dinero perdió cada ' +
+      'manejador", una línea por manejador con SU monto perdido y NADA más ' +
+      '(ni facturado, ni recuperado, ni %, ni un total global). Ignorá los ' +
+      'campos sobrantes.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1849,7 +1894,13 @@ export const TOOLS: Anthropic.Tool[] = [
       'pérdida", lee `porcentajeFacturacionPerdidaSobreFacturacionEsperada` (o el `...Del...` que ' +
       'corresponda al nivel) — NO lo calcules dividiendo facturacionPerdida entre ' +
       'facturacionFinal ni sumando nada. `facturacionEsperada` SÍ existe: es el ' +
-      'denominador de esos porcentajes.',
+      'denominador de esos porcentajes.\n\n' +
+      'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): cada auditor trae varios montos ' +
+      '(final, perdido, recuperado) y varios porcentajes. Mostrá SOLO la ' +
+      'métrica que pidió el usuario: si pidió "cuánto dinero perdió cada ' +
+      'auditor", una línea por auditor con SU monto perdido y NADA más (ni ' +
+      'facturado, ni recuperado, ni %, ni un total global). Ignorá los campos ' +
+      'sobrantes.',
     input_schema: {
       type: 'object',
       properties: {
@@ -2020,7 +2071,12 @@ export const TOOLS: Anthropic.Tool[] = [
       '`hospitales[]`; con 2 los auditores cuelgan de la RAÍZ ' +
       '(`auditores[]`) y, debajo, vienen los `planes[]` (que a su vez traen ' +
       'sus `hospitales[]`). No busques auditores en el mismo nivel en los ' +
-      'dos modos.',
+      'dos modos.\n\n' +
+      'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): los totales traen MUCHOS KPIs ' +
+      '(días aprobados/denegados/recuperados, montos, número de casos, %, ' +
+      'estancia). Mostrá SOLO la métrica que pidió el usuario: si pidió "qué ' +
+      'auditor denegó más días", una línea por auditor con SUS días denegados ' +
+      'y NADA más. Ignorá los KPIs sobrantes.',
     input_schema: {
       type: 'object',
       properties: {
@@ -2194,6 +2250,10 @@ export const TOOLS: Anthropic.Tool[] = [
       'FORMATO DE SALIDA: usa SOLO <b>, <i>, <code>, <a> y listas simples ' +
       'con guion (una línea por concepto). NUNCA uses <pre>, <table>, <ul>, ' +
       '<li>, <br>, ni columnas alineadas.\\n\\n' +
+      'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): cada concepto trae días denegados, ' +
+      'dinero perdido y porcentajes. Mostrá SOLO la métrica que pidió el ' +
+      'usuario: si pidió "qué concepto deniega más del auditor X", una línea ' +
+      'por concepto con SUS días denegados y NADA más. Ignorá los campos extra.\\n\\n' +
       'LEE LA JERARQUÍA SEGÚN `agruparPor`: la RAÍZ siempre es el auditor ' +
       '(`idAuditor`, `nombreCompleto`, `totales`); sus hijos están en ' +
       '`nodos[]` y son determinaciones (1), planes (2), hospitales (3) o ' +
@@ -2268,3 +2328,40 @@ export const TOOLS: Anthropic.Tool[] = [
     },
   },
 ];
+
+/*──────────────────────────────────────────────────────────────────────────
+  ENTREGA EXACTA — se añade a la descripción de TODAS las tools.
+
+  Este endpoint devuelve MUCHOS campos (días, %, montos, totales, conteos,
+  determinaciones…). El usuario pidió UNOS POCOS. El bloque le recuerda al
+  modelo, en el mismo lugar donde decide qué mostrar, que entregue SOLO lo
+  pedido y que mantenga la línea de filtros aplicados.
+
+  Se aplica por código (no a mano en cada descripción) para que ninguna tool
+  se quede sin la regla: si mañana se agrega una tool nueva, la recibe
+  automáticamente.
+  ───────────────────────────────────────────────────────────────────────────*/
+const ENTREGA_EXACTA =
+  '\n\n' +
+  '🎯 ENTREGA EXACTA (OBLIGATORIA): el usuario pidió UNA cosa. ' +
+  'Muestra SOLO esa métrica, con el desglose (hospital / plan / persona) y el ' +
+  'período que pidió. Esta herramienta devuelve muchos más campos: NO los ' +
+  'muestres si el usuario no los pidió (ni días, ni %, ni otros montos, ni ' +
+  'totales, ni conteos, ni determinaciones, ni comparaciones). ' +
+  'La ÚNICA información extra que se permite es la LÍNEA DE FILTROS ' +
+  'APLICADOS al final (indicador, período, hospital(es), plan(es), nivel de ' +
+  'cuidado), escrita en lenguaje natural, sin rótulos técnicos.';
+
+/** Tool de datos: devuelve cifras. Aplica la regla de entrega exacta. */
+const ES_TOOL_DE_DATOS = (nombre: string): boolean =>
+  nombre.startsWith('consultar_') || nombre === 'obtener_planes_por_hospital_con_loc';
+
+/**
+ * Las tools que ve el modelo, con la regla de "entrega exacta" ya inyectada
+ * en las que devuelven cifras.
+ */
+export const TOOLS: Anthropic.Tool[] = TOOLS_BASE.map((t) =>
+  ES_TOOL_DE_DATOS(t.name)
+    ? { ...t, description: t.description + ENTREGA_EXACTA }
+    : t,
+);

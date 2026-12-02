@@ -40,6 +40,10 @@ import {
   ofreceOpcionesDeMetrica,
   DeteccionSinIndicador,
 } from './intent';
+import {
+  revisarExactitud,
+  mensajeCorreccionExactitud,
+} from './exactitud';
 
 /**
  * Tools que resuelven el desempeño de una PERSONA (médico de alta, auditor,
@@ -507,6 +511,12 @@ export class AgentService {
     // sin ejecutarla. Si lo dejamos, el modelo se queda en un bucle de
     // "digo que voy a llamar a la tool" sin llamarla nunca.
     let forceToolChoice: 'any' | undefined;
+
+    // Contador de correcciones por "respuesta no exacta" pedidas en ESTE
+    // turno. Limita el bucle de reescritura a 2 intentos (el modelo no
+    // reescribe para siempre), pero a diferencia de un límite por RONDA,
+    // sigue vigente cuando la respuesta final cae en una ronda tardía.
+    let correccionesExactitud = 0;
 
     // Extraemos el último mensaje del usuario para usarlo en
     // detectFilterMismatch (re-llamada obligatoria cuando cambian filtros).
@@ -1129,6 +1139,57 @@ export class AgentService {
             });
             forceToolChoice = 'any';
             continue;
+          }
+
+          // ── Detector: RESPUESTA_NO_EXACTA ──
+          // El usuario pidió UNA métrica y la IA entregó VARIAS (días + % +
+          // montos + totales + determinaciones...). Eso no es "servir mejor
+          // la información": es responder a una pregunta distinta.
+          //
+          // El detector (`exactitud.ts`) compara las métricas pedidas con las
+          // entregadas. Si hay EXTRAS, rechazamos la respuesta y le pedimos
+          // que la reescriba SOLO con lo pedido. La línea de filtros aplicados
+          // NO se penaliza: es la única información extra permitida.
+          //
+          // Se salta cuando:
+          //   · el turno no es de datos (fuera de alcance / sin indicador),
+          //   · el modelo está PREGUNTANDO (aclara un filtro o pide elegir
+          //     una métrica): ahí no hay respuesta que medir,
+          //   · el modelo no entregó cifras (no hay respuesta de datos).
+          //
+          // IMPORTANTE: el límite NO es el número de ronda (la respuesta
+          // final puede caer en la ronda 5 o 6 si hubo reintentos) sino el
+          // número de CORRECCIONES pedidas: así el control sigue vigente
+          // sobre la respuesta que realmente ve el usuario.
+          if (
+            correccionesExactitud < 2 &&
+            userMessageText &&
+            !turnoSinDatos &&
+            !textToSave.includes('?')
+          ) {
+            const tieneCifras = /\d/.test(textToSave);
+            if (tieneCifras) {
+              const revision = revisarExactitud(userMessageText, textToSave);
+              if (revision.extras.length > 0) {
+                correccionesExactitud++;
+                this.logger.warn(
+                  `[Anthropic] round=${round} RESPUESTA_NO_EXACTA (chat=${chatId}): ` +
+                    `extras=[${revision.extras.join(', ')}] ` +
+                    `pedidas=[${revision.pedidas.join(', ')}] ` +
+                    `correccion=${correccionesExactitud} ` +
+                    `preview="${textToSave.slice(0, 100).replace(/\n/g, ' ')}"`,
+                );
+                history.push({ role: 'assistant', content: response.content });
+                history.push({
+                  role: 'user',
+                  content: mensajeCorreccionExactitud(revision),
+                });
+                // NO forzamos `tool_choice: 'any'`: los datos ya están en el
+                // historial, la corrección es de REDACCIÓN. Forzar una tool
+                // haría que el modelo re-consulte por gusto.
+                continue;
+              }
+            }
           }
 
           const validation = containsUnverifiedClaims(
