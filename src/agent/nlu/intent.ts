@@ -1,4 +1,4 @@
-// src/agent/intent.ts
+// src/agent/nlu/intent.ts
 // ───────────────────────────────────────────────────────────────────────────
 // DETECCIÓN DE "CONSULTA SIN INDICADOR DECLARADO" + MENÚ PROACTIVO.
 //

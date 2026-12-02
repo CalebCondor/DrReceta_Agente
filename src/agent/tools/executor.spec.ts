@@ -1,7 +1,7 @@
 import { executeTool } from './executor';
-import { DbService } from './db.service';
+import { DbService } from '../db/db.service';
 
-// `state.ts` instancia el SDK de Anthropic al importarse; el mock virtual
+// `llm/client.ts` instancia el SDK de Anthropic al importarse; el mock virtual
 // permite correr el test sin depender del paquete instalado.
 jest.mock(
   '@anthropic-ai/sdk',

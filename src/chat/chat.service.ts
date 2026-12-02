@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { DbService } from '../agent/db.service';
+import { DbService } from '../agent/db/db.service';
 
 @Injectable()
 export class ChatService {

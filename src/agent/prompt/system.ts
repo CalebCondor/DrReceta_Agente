@@ -1,10 +1,10 @@
-// src/agent/system.ts
+// src/agent/prompt/system.ts
 // Construye el prompt de sistema de Aida (analista virtual de Audita).
 // Orden: bloques ESTÁTICOS primero (cacheables) y bloques DINÁMICOS al final.
 
-import { DbService } from './db.service';
-import { sessions, type SessionScope } from './state';
-import { ALCANCE_DATOS } from './scope';
+import { DbService } from '../db/db.service';
+import { sessions, type SessionScope } from '../state/session';
+import { ALCANCE_DATOS } from '../scope/data-scope';
 /* ------------------------------------------------------------------ */
 /* 1. CONFIGURACIÓN (ajusta aquí nombres de tools y formato)           */
 /* ------------------------------------------------------------------ */
@@ -69,7 +69,7 @@ interface SessionExt {
   activeFilters?: ActiveFilters;
   /**
    * Alcance hospitalario del usuario. Comparte la forma con
-   * `SessionScope` (ver `src/agent/state.ts`): el agente lo resuelve
+   * `SessionScope` (ver `src/agent/state/session.ts`): el agente lo resuelve
    * contra `GET /api/hospitales/activos` con el token de la sesión.
    */
   scope?: SessionScope & { planes?: string[] };

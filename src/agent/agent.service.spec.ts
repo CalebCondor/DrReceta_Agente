@@ -1,6 +1,6 @@
 import { detectFilterMismatch } from './agent.service';
 
-// `state.ts` instancia el SDK de Anthropic al importarse; el mock virtual
+// `llm/client.ts` instancia el SDK de Anthropic al importarse; el mock virtual
 // permite correr el test sin depender del paquete instalado.
 jest.mock(
   '@anthropic-ai/sdk',

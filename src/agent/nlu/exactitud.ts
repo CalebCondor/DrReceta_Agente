@@ -1,4 +1,4 @@
-﻿// src/agent/exactitud.ts
+// src/agent/nlu/exactitud.ts
 // ───────────────────────────────────────────────────────────────────────────
 // VERIFICACIÓN DE "RESPUESTA EXACTA"
 //

@@ -5,10 +5,10 @@ import {
   extraerToken,
   leerClaimsDelToken,
   resolverAlcance,
-} from './alcance';
-import { sessions, type SessionScope } from './state';
+} from './hospital-scope';
+import { sessions, type SessionScope } from '../state/session';
 
-// `state.ts` instancia el SDK de Anthropic al importarse; el mock virtual
+// `llm/client.ts` instancia el SDK de Anthropic al importarse; el mock virtual
 // permite correr el test sin depender del paquete instalado.
 jest.mock(
   '@anthropic-ai/sdk',

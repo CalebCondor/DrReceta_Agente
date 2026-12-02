@@ -1,4 +1,4 @@
-// src/agent/tools.ts
+// src/agent/tools/tools.ts
 // Definiciones de las herramientas (tools) que Claude puede invocar
 
 import Anthropic from '@anthropic-ai/sdk';

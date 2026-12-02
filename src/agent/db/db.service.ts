@@ -29,7 +29,7 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
   onModuleInit() {
     // Si no hay configuración de BD en absoluto, salimos silenciosamente:
     // el agente sigue funcionando con memoria en RAM (`conversations` en
-    // `state.ts`) y las tools de datos (IaPreguntas) que NO dependen de BD.
+    // `state/session.ts`) y las tools de datos (IaPreguntas) que NO dependen de BD.
     if (!this.hasConfig()) {
       this.logger.warn(
         'DB no configurada (sin DB_CONNECTION_STRING ni DB_SERVER). ' +

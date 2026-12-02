@@ -9,20 +9,20 @@ import Anthropic from '@anthropic-ai/sdk';
 import {
   client,
   ANTHROPIC_MODEL,
-  conversations,
   // minimaxConversations, // legacy, ya no se usa
   // MiniMaxMessage, MiniMaxToolCall, // legacy
   // USE_ANTHROPIC, // legacy
-} from './state';
-import { TOOLS } from './tools';
-import { executeTool } from './executor';
+} from './llm/client';
+import { conversations } from './state/session';
+import { TOOLS } from './tools/tools';
+import { executeTool } from './tools/executor';
 import {
   buildSystem,
   containsUnverifiedClaims,
   ToolStatus,
   esToolDeDatos,
-} from './system';
-import { DbService } from './db.service';
+} from './prompt/system';
+import { DbService } from './db/db.service';
 import { ChatGateway } from '../chat/chat.gateway';
 import {
   detectarConsultaFueraDeAlcance,
@@ -31,7 +31,7 @@ import {
   mensajeFueraDeAlcance,
   pareceRechazoDeAlcance,
   DeteccionFueraDeAlcance,
-} from './scope';
+} from './scope/data-scope';
 import {
   contieneCifras,
   detectarConsultaSinIndicador,
@@ -39,11 +39,11 @@ import {
   menuDeMetricas,
   ofreceOpcionesDeMetrica,
   DeteccionSinIndicador,
-} from './intent';
+} from './nlu/intent';
 import {
   revisarExactitud,
   mensajeCorreccionExactitud,
-} from './exactitud';
+} from './nlu/exactitud';
 
 /**
  * Tools que resuelven el desempeño de una PERSONA (médico de alta, auditor,

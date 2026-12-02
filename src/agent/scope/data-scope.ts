@@ -1,4 +1,4 @@
-// src/agent/scope.ts
+// src/agent/scope/data-scope.ts
 // ───────────────────────────────────────────────────────────────────────────
 // ALCANCE DE DATOS DE AUDITA.
 //

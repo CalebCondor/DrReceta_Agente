@@ -1,10 +1,10 @@
-// src/agent/executor.ts
+// src/agent/tools/executor.ts
 // Ejecuta la herramienta solicitada por Claude y devuelve el resultado como JSON string
 
-import { sessions } from './state';
-import { apiGet } from '../api/http';
-import { apiPostConAlcance, resolverAlcance } from './alcance';
-import { DbService } from './db.service';
+import { sessions } from '../state/session';
+import { apiGet } from '../../api/http';
+import { apiPostConAlcance, resolverAlcance } from '../scope/hospital-scope';
+import { DbService } from '../db/db.service';
 
 /*──────────────────────────────────────────────────────────────────────────
   IMPORTS DE URLs
@@ -32,7 +32,7 @@ import {
   FACTURACION_AUDITOR_HOSPITALES_URL,
   DESEMPENO_AUDITOR_URL,
   DETERMINACION_ADVERSA_AUDITOR_URL,
-} from '../api/urls';
+} from '../../api/urls';
 
 function strVal(v: unknown, fallback = ''): string {
   if (typeof v === 'string') return v;
@@ -227,7 +227,7 @@ function resolverRangoFechas(toolInput: Record<string, unknown>): {
  * PERO cuando el usuario SÍ está autenticado (el token llega en
  * `POST /api/chat`), el agente recorta las consultas al alcance real del
  * usuario: ver `resolverAlcance` / `aplicarAlcanceHospitales` en
- * `./alcance.ts`. Ese recorte es lo que impide que Aida devuelva datos de
+ * `../scope/hospital-scope.ts`. Ese recorte es lo que impide que Aida devuelva datos de
  * hospitales a los que el usuario no tiene acceso.
  *
  * Si en el futuro se re-habilitan tools privadas (perfil, órdenes, pagos,
@@ -389,10 +389,10 @@ export async function executeTool(
 
   // ─── TOOLS DE IaPreguntas — activas (cableadas contra el backend) ──────
   //
-  // Las 4 tools viven en `src/agent/tools.ts` y tienen su URL activa en
+  // Las 4 tools viven en `src/agent/tools/tools.ts` y tienen su URL activa en
   // `src/api/urls.ts`. Aquí se arman los payloads y se delega en
   // `apiGet`/`apiPostConAlcance` (definidos en `src/api/http.ts` y
-  // `src/agent/alcance.ts`).
+  // `src/agent/scope/hospital-scope.ts`).
   //
   // `apiPostConAlcance` recorta el body al alcance hospitalario del
   // usuario ANTES de pegarle al backend: filtra `idHospitales` y

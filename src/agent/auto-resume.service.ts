@@ -4,7 +4,7 @@ import {
   OnModuleInit,
   OnModuleDestroy,
 } from '@nestjs/common';
-import { DbService } from './db.service';
+import { DbService } from './db/db.service';
 import { ChatGateway } from '../chat/chat.gateway';
 
 const DEFAULT_TIMEOUT_MIN = 5;

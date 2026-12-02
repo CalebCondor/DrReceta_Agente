@@ -1,7 +1,7 @@
 // src/chat/chat.module.ts
 
 import { Module } from '@nestjs/common';
-import { DbService } from '../agent/db.service';
+import { DbService } from '../agent/db/db.service';
 import { AgentService } from '../agent/agent.service';
 import { AutoResumeService } from '../agent/auto-resume.service';
 import { ChatController } from './chat.controller';

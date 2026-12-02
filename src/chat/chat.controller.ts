@@ -17,8 +17,8 @@ import { IsNumber, IsString, IsNotEmpty, IsOptional } from 'class-validator';
 import { AgentService } from '../agent/agent.service';
 import { ChatService } from './chat.service';
 import { ChatGateway } from './chat.gateway';
-import { extraerToken, resolverAlcance } from '../agent/alcance';
-import { sessions } from '../agent/state';
+import { extraerToken, resolverAlcance } from '../agent/scope/hospital-scope';
+import { sessions } from '../agent/state/session';
 class PreguntaRespuestaDto {
   @IsString()
   @IsNotEmpty()
