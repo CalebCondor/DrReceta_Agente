@@ -357,7 +357,8 @@ export class AgentService {
 
       return await this.runAgentCore(chatId, userText);
     } catch (e) {
-      if (MailAlertService.isTokenError(e)) {
+      const tokenError = MailAlertService.isTokenError(e);
+      if (tokenError) {
         this.logger.error(`Claude tokens agotados: ${e}`);
         this.mailAlert
           .notifyTokensExhausted(String(e))
@@ -366,7 +367,11 @@ export class AgentService {
           );
       }
       const errStr = String(e);
-      if (errStr.includes('valid list') || errStr.includes('400')) {
+      // Un error de cuota también es 400: reintentar borraría el historial y fallaría igual.
+      if (
+        !tokenError &&
+        (errStr.includes('valid list') || errStr.includes('400'))
+      ) {
         try {
           return await this.retryWithFreshHistory(chatId, userText);
         } catch (retryErr) {

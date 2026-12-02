@@ -83,12 +83,21 @@ export class MailAlertService implements OnModuleInit {
 
   /** Envía (o ignora por cooldown) el aviso de tokens agotados. */
   async notifyTokensExhausted(detail: string): Promise<void> {
-    if (!this.enabled || !this.transporter) return;
+    if (!this.enabled || !this.transporter) {
+      this.logger.warn(
+        `Alerta NO enviada: servicio de correo inactivo (enabled=${this.enabled}, transporter=${!!this.transporter}).`,
+      );
+      return;
+    }
 
     const now = Date.now();
     if (now - this.lastSentAt < ALERT_COOLDOWN_MS) {
-      this.logger.debug(
-        `Alerta omitida por cooldown (faltan ${Math.ceil((ALERT_COOLDOWN_MS - (now - this.lastSentAt)) / 60000)} min)`,
+      this.logger.warn(
+        `Alerta NO enviada: cooldown de 24h activo. Última enviada ${new Date(
+          this.lastSentAt,
+        ).toISOString()} (faltan ${Math.ceil(
+          (ALERT_COOLDOWN_MS - (now - this.lastSentAt)) / 60000,
+        )} min).`,
       );
       return;
     }
@@ -198,8 +207,12 @@ export class MailAlertService implements OnModuleInit {
       '— Doctor Recetas API —',
     ].join('\n');
 
+    this.logger.log(
+      `Enviando alerta a ${this.recipients.join(', ')} | asunto="${subject}" | detalle="${safeText.slice(0, 300)}"`,
+    );
+
     try {
-      await this.transporter.sendMail({
+      const info = await this.transporter.sendMail({
         from: this.fromAddress,
         to: this.recipients.join(', '),
         subject,
@@ -207,7 +220,9 @@ export class MailAlertService implements OnModuleInit {
         html,
       });
       this.lastSentAt = now;
-      this.logger.log(`Alerta enviada a ${this.recipients.join(', ')}`);
+      this.logger.log(
+        `Alerta ENVIADA a ${this.recipients.join(', ')} | messageId=${info.messageId} | aceptados=${info.accepted.join(',') || '-'} | rechazados=${info.rejected.join(',') || '-'}`,
+      );
     } catch (e) {
       this.logger.error(`Error enviando alerta via Gmail SMTP: ${e}`);
     }

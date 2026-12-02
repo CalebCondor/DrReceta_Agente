@@ -4,7 +4,7 @@ if (!process.env.ANTHROPIC_API_KEY)
   throw new Error('Missing ANTHROPIC_API_KEY');
 
 export const ANTHROPIC_MODEL =
-  process.env.ANTHROPIC_MODEL ?? 'claude-sonnet-4-5-20250929';
+  process.env.ANTHROPIC_MODEL ?? 'claude-sonnet-5-5';
 export const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
 export const MINIMAX_API_KEY = process.env.MINIMAX_API_KEY ?? '';
