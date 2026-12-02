@@ -44,6 +44,13 @@ import {
   revisarExactitud,
   mensajeCorreccionExactitud,
 } from './nlu/exactitud';
+import {
+  detectarSiglaAmbigua,
+  directivaSiglaAmbigua,
+  ofreceDesambiguacion,
+  preguntaSiglaAmbigua,
+  DeteccionSiglaAmbigua,
+} from './nlu/ambiguedad';
 
 /**
  * Tools que resuelven el desempeño de una PERSONA (médico de alta, auditor,
@@ -580,13 +587,33 @@ export class AgentService {
     //       canónico.
     const deteccionIntent: DeteccionSinIndicador =
       detectarConsultaSinIndicador(userMessageText);
-    const sinIndicador = deteccionIntent.sinIndicador;
+
+    // ═══ SIGLA AMBIGUA (TERCERA REGLA) ═══
+    // El usuario escribió una sigla que puede ser LOS (días de
+    // hospitalización, un INDICADOR) o LOC (nivel de cuidado ACUTE/SNF, un
+    // FILTRO). Son cosas distintas: adivinar devuelve el dato equivocado. Por
+    // eso se PREGUNTA en vez de asumir:
+    //   (a) se avisa al modelo con una directiva dinámica;
+    //   (b) se bloquean las tools de datos (no se consulta nada hasta que el
+    //       usuario aclare, para no contaminar el historial con datos del
+    //       lado equivocado);
+    //   (c) si aun así responde con datos, se reemplaza por la pregunta
+    //       canónica.
+    const deteccionSigla: DeteccionSiglaAmbigua =
+      detectarSiglaAmbigua(userMessageText);
+    const siglaAmbigua = deteccionSigla.ambigua;
+
+    // La sigla ambigua es MÁS específica que "no declaró métrica": si el
+    // usuario escribió "LOZ", la pregunta correcta es "¿LOS o LOC?", no el
+    // menú de métricas.
+    const sinIndicador = deteccionIntent.sinIndicador && !siglaAmbigua;
     let toolsBloqueadasPorIndicador = 0;
+    let toolsBloqueadasPorSigla = 0;
     // Turnos en los que NO se esperan cifras: o el dato no existe, o el
     // usuario no dijo qué medir. Los validadores que exigen "consultá una
     // tool para poder afirmar algo" pelean contra las respuestas correctas
     // en estos turnos, así que quedan desactivados.
-    const turnoSinDatos = fueraDeAlcance || sinIndicador;
+    const turnoSinDatos = fueraDeAlcance || sinIndicador || siglaAmbigua;
 
     if (sinIndicador) {
       this.logger.log(
@@ -606,9 +633,11 @@ export class AgentService {
               deteccionScope.tieneParteEnAlcance,
               idiomaScope,
             )
-          : sinIndicador
-            ? directivaSinIndicador(deteccionIntent.dimension, idiomaScope)
-            : undefined,
+          : siglaAmbigua
+            ? directivaSiglaAmbigua(idiomaScope)
+            : sinIndicador
+              ? directivaSinIndicador(deteccionIntent.dimension, idiomaScope)
+              : undefined,
       );
 
       // ─── Depurador: qué tools tiene disponibles el modelo en este turno ───
@@ -761,9 +790,11 @@ export class AgentService {
             // el mensaje correcto es el menú de métricas.
             const msgFinal = fueraDeAlcance
               ? mensajeFueraDeAlcance(deteccionScope.entidades, idiomaScope)
-              : sinIndicador
-                ? menuDeMetricas(deteccionIntent.dimension, idiomaScope)
-                : LOOP_FALLBACK_MSG;
+              : siglaAmbigua
+                ? preguntaSiglaAmbigua(idiomaScope)
+                : sinIndicador
+                  ? menuDeMetricas(deteccionIntent.dimension, idiomaScope)
+                  : LOOP_FALLBACK_MSG;
             await this.persistMessage(chatId, 'assistant', msgFinal);
             return msgFinal;
           }
@@ -1428,6 +1459,24 @@ export class AgentService {
             }
           }
 
+          // ═══ GUARD DE SIGLA AMBIGUA (post-sanitización) ═══
+          // El usuario escribió una sigla que puede ser LOS o LOC. La
+          // respuesta correcta es UNA PREGUNTA que nombre las DOS opciones.
+          // Si el modelo respondió con DATOS o assumiu UNA de las dos
+          // lecturas, se sustituye por la pregunta canónica. Va después del sanitizador para que la pregunta
+          // canónica no pueda ser limpiada.
+          if (siglaAmbigua && !fueraDeAlcance) {
+            if (textToSave && !ofreceDesambiguacion(textToSave)) {
+              this.logger.warn(
+                `[Anthropic] round=${round} SIGLA_AMBIGUA_SIN_PREGUNTA (chat=${chatId}): ` +
+                  `la respuesta no desambiguó "${deteccionSigla.sigla}" (LOS o LOC). ` +
+                  `Se sustituye por la pregunta canónica. ` +
+                  `preview="${textToSave.slice(0, 120).replace(/\n/g, ' ')}"`,
+              );
+              textToSave = preguntaSiglaAmbigua(idiomaScope);
+            }
+          }
+
           if (!textToSave && round < 9) {
             // La respuesta quedó vacía tras sanitizar: contenía SOLO
             // frases prohibidas (p. ej. "indícame el ID del hospital"
@@ -1740,6 +1789,46 @@ export class AgentService {
           continue;
         }
 
+        // ═══ BLOQUEO DE TOOLS DE DATOS EN UN TURNO CON SIGLA AMBIGUA ═══
+        // El usuario escribió una sigla que puede ser LOS o LOC. Consultar
+        // cualquier tool exigiría ADIVINAR cuál era, y el resultado queda en
+        // el historial del chat: contaminaría los turnos siguientes con datos
+        // del lado equivocado. Se bloquean las tools de datos y se le exige
+        // la pregunta de desambiguación.
+        //
+        // El límite de 2 bloqueos evita un bucle infinito: si insiste, se le
+        // deja pasar y el guard post-procesamiento corrige la respuesta.
+        if (
+          siglaAmbigua &&
+          esToolDeDatosConCifras(tu.name) &&
+          toolsBloqueadasPorSigla < 2
+        ) {
+          toolsBloqueadasPorSigla++;
+          this.logger.warn(
+            `[Anthropic] round=${round} TOOL_BLOQUEADA_SIGLA_AMBIGUA (chat=${chatId}): ` +
+              `tool=${tu.name} (sigla "${deteccionSigla.sigla}" sin aclarar: LOS o LOC)`,
+          );
+          toolResults.push({
+            type: 'tool_result',
+            tool_use_id: tu.id,
+            is_error: true,
+            content: JSON.stringify({
+              _sistema: 'SIGLA_AMBIGUA',
+              error:
+                'BLOQUEADA: el usuario escribió una sigla ambigua ("' +
+                deteccionSigla.sigla +
+                '") que puede ser LOS (días de hospitalización) o LOC ' +
+                '(nivel de cuidado ACUTE/SNF). Son cosas distintas: una es un ' +
+                'indicador y la otra un filtro, así que adivinar devolvería el ' +
+                'dato equivocado.\n\n' +
+                'Responde con UNA sola pregunta de desambiguación que nombre ' +
+                'las dos opciones y espera a que el usuario elija. No llames a ' +
+                'ninguna herramienta de datos.',
+            }),
+          });
+          continue;
+        }
+
         const resultStr = await executeTool(tu.name, args, chatId, this.db);
         const toolElapsed = Date.now() - toolStart;
 
@@ -1845,9 +1934,11 @@ export class AgentService {
       );
       const msgFinal = fueraDeAlcance
         ? mensajeFueraDeAlcance(deteccionScope.entidades, idiomaScope)
-        : sinIndicador
-          ? menuDeMetricas(deteccionIntent.dimension, idiomaScope)
-          : LOOP_FALLBACK_MSG;
+        : siglaAmbigua
+          ? preguntaSiglaAmbigua(idiomaScope)
+          : sinIndicador
+            ? menuDeMetricas(deteccionIntent.dimension, idiomaScope)
+            : LOOP_FALLBACK_MSG;
       await this.persistMessage(chatId, 'assistant', msgFinal);
       return msgFinal;
     }

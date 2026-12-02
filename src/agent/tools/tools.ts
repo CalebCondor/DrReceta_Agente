@@ -235,14 +235,14 @@ const TOOLS_BASE: Anthropic.Tool[] = [
             enum: ['ACUTE', 'SNF'],
           },
           description:
-            'Filtro por Location / Nivel de cuidado del hospital (opcional, ' +
-            'array de enum). Valores válidos: "ACUTE" (hospitales de cuidado ' +
-            'agudo) o "SNF" (Skilled Nursing Facility — centro de enfermería ' +
-            'especializada). Se envía SIEMPRE como ARRAY: ej ["ACUTE"] o ' +
-            '["SNF"] o ["ACUTE", "SNF"]. Si el usuario menciona "ACUTE", "SNF", ' +
-            '"agudos", "cuidado agudo", "nivel de cuidado", "enfermería ' +
-            'especializada" o un valor específico, pásalo en este campo como ' +
-            'array. Si el usuario no menciona nivel de cuidado / location, ' +
+            'Filtro por Nivel de cuidado (Level of Care) del hospital ' +
+            '(opcional, array de enum). Valores válidos: "ACUTE" (hospitales de ' +
+            'cuidado agudo) o "SNF" (Skilled Nursing Facility — centro de ' +
+            'enfermería especializada). Se envía SIEMPRE como ARRAY: ej ' +
+            '["ACUTE"] o ["SNF"] o ["ACUTE", "SNF"]. Si el usuario menciona ' +
+            '"ACUTE", "SNF", "agudos", "cuidado agudo", "nivel de cuidado", ' +
+            '"enfermería especializada" o un valor específico, pásalo en este ' +
+            'campo como array. Si el usuario no menciona nivel de cuidado, ' +
             'OMITE el campo (no envíes array vacío ni [""]).',
         },
       },
@@ -376,14 +376,14 @@ const TOOLS_BASE: Anthropic.Tool[] = [
             enum: ['ACUTE', 'SNF'],
           },
           description:
-            'Filtro por Location / Nivel de cuidado del hospital (opcional, ' +
-            'array de enum). Valores válidos: "ACUTE" (hospitales de cuidado ' +
-            'agudo) o "SNF" (Skilled Nursing Facility — centro de enfermería ' +
-            'especializada). Se envía SIEMPRE como ARRAY: ej ["ACUTE"] o ' +
-            '["SNF"] o ["ACUTE", "SNF"]. Si el usuario menciona "ACUTE", "SNF", ' +
-            '"agudos", "cuidado agudo", "nivel de cuidado", "enfermería ' +
-            'especializada" o un valor específico, pásalo en este campo como ' +
-            'array. Si el usuario no menciona nivel de cuidado / location, ' +
+            'Filtro por Nivel de cuidado (Level of Care) del hospital ' +
+            '(opcional, array de enum). Valores válidos: "ACUTE" (hospitales de ' +
+            'cuidado agudo) o "SNF" (Skilled Nursing Facility — centro de ' +
+            'enfermería especializada). Se envía SIEMPRE como ARRAY: ej ' +
+            '["ACUTE"] o ["SNF"] o ["ACUTE", "SNF"]. Si el usuario menciona ' +
+            '"ACUTE", "SNF", "agudos", "cuidado agudo", "nivel de cuidado", ' +
+            '"enfermería especializada" o un valor específico, pásalo en este ' +
+            'campo como array. Si el usuario no menciona nivel de cuidado, ' +
             'OMITE el campo (no envíes array vacío ni [""]).',
         },
       },
@@ -484,14 +484,14 @@ const TOOLS_BASE: Anthropic.Tool[] = [
             enum: ['ACUTE', 'SNF'],
           },
           description:
-            'Filtro por Location / Nivel de cuidado del hospital (opcional, ' +
-            'array de enum). Valores válidos: "ACUTE" (hospitales de cuidado ' +
-            'agudo) o "SNF" (Skilled Nursing Facility — centro de enfermería ' +
-            'especializada). Se envía SIEMPRE como ARRAY: ej ["ACUTE"] o ' +
-            '["SNF"] o ["ACUTE", "SNF"]. Si el usuario menciona "ACUTE", "SNF", ' +
-            '"agudos", "cuidado agudo", "nivel de cuidado", "enfermería ' +
-            'especializada" o un valor específico, pásalo en este campo como ' +
-            'array. Si el usuario no menciona nivel de cuidado / location, ' +
+            'Filtro por Nivel de cuidado (Level of Care) del hospital ' +
+            '(opcional, array de enum). Valores válidos: "ACUTE" (hospitales de ' +
+            'cuidado agudo) o "SNF" (Skilled Nursing Facility — centro de ' +
+            'enfermería especializada). Se envía SIEMPRE como ARRAY: ej ' +
+            '["ACUTE"] o ["SNF"] o ["ACUTE", "SNF"]. Si el usuario menciona ' +
+            '"ACUTE", "SNF", "agudos", "cuidado agudo", "nivel de cuidado", ' +
+            '"enfermería especializada" o un valor específico, pásalo en este ' +
+            'campo como array. Si el usuario no menciona nivel de cuidado, ' +
             'OMITE el campo (no envíes array vacío ni [""]).',
         },
       },
@@ -613,14 +613,14 @@ const TOOLS_BASE: Anthropic.Tool[] = [
             enum: ['ACUTE', 'SNF'],
           },
           description:
-            'Filtro por Location / Nivel de cuidado del hospital (opcional, ' +
-            'array de enum). Valores válidos: "ACUTE" (hospitales de cuidado ' +
-            'agudo) o "SNF" (Skilled Nursing Facility — centro de enfermería ' +
-            'especializada). Se envía SIEMPRE como ARRAY: ej ["ACUTE"] o ' +
-            '["SNF"] o ["ACUTE", "SNF"]. Si el usuario menciona "ACUTE", "SNF", ' +
-            '"agudos", "cuidado agudo", "nivel de cuidado", "enfermería ' +
-            'especializada" o un valor específico, pásalo en este campo como ' +
-            'array. Si el usuario no menciona nivel de cuidado / location, ' +
+            'Filtro por Nivel de cuidado (Level of Care) del hospital ' +
+            '(opcional, array de enum). Valores válidos: "ACUTE" (hospitales de ' +
+            'cuidado agudo) o "SNF" (Skilled Nursing Facility — centro de ' +
+            'enfermería especializada). Se envía SIEMPRE como ARRAY: ej ' +
+            '["ACUTE"] o ["SNF"] o ["ACUTE", "SNF"]. Si el usuario menciona ' +
+            '"ACUTE", "SNF", "agudos", "cuidado agudo", "nivel de cuidado", ' +
+            '"enfermería especializada" o un valor específico, pásalo en este ' +
+            'campo como array. Si el usuario no menciona nivel de cuidado, ' +
             'OMITE el campo (no envíes array vacío ni [""]).',
         },
       },
@@ -753,12 +753,12 @@ const TOOLS_BASE: Anthropic.Tool[] = [
             enum: ['ACUTE', 'SNF'],
           },
           description:
-            'Filtro por Location / Nivel de cuidado del hospital (opcional, ' +
-            'array de enum). Valores válidos: "ACUTE" (hospitales de cuidado ' +
-            'agudo) o "SNF" (Skilled Nursing Facility — centro de enfermería ' +
-            'especializada). Se envía SIEMPRE como ARRAY: ej ["ACUTE"] o ' +
-            '["SNF"] o ["ACUTE", "SNF"]. Si el usuario no menciona nivel de ' +
-            'cuidado / location, OMITE el campo.',
+            'Filtro por Nivel de cuidado (Level of Care) del hospital ' +
+            '(opcional, array de enum). Valores válidos: "ACUTE" (hospitales de ' +
+            'cuidado agudo) o "SNF" (Skilled Nursing Facility — centro de ' +
+            'enfermería especializada). Se envía SIEMPRE como ARRAY: ej ' +
+            '["ACUTE"] o ["SNF"] o ["ACUTE", "SNF"]. Si el usuario no menciona ' +
+            'nivel de cuidado, OMITE el campo.',
         },
       },
       required: ['idHospitales'],
@@ -924,8 +924,8 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       'lo sumes vos a partir de las categorías.\n' +
       '    - `categorias[]` — agrupación por tipo de plan (ej. COMERCIAL, ASES (VITAL)).\n' +
       '      - `planes[]` — un elemento por plan con `idPlan`, `plan` (nombre) y `locs[]` ' +
-      '        con los códigos de location en los que ese plan tiene actividad ' +
-      '        (típicamente "ACUTE" y/o "SNF").\n' +
+      '        con los códigos de nivel de cuidado (loc) en los que ese plan tiene ' +
+      '        actividad (típicamente "ACUTE" y/o "SNF").\n' +
       '  • Solo aparecen planes con datos — los planes solicitados sin actividad NO ' +
       'aparecen en la respuesta.\n\n' +
       'ES UN PRERREQUISITO para las tools de datos cuando:\n' +
@@ -986,7 +986,7 @@ const TOOLS_BASE: Anthropic.Tool[] = [
             enum: ['ACUTE', 'SNF'],
           },
           description:
-            'Filtro por nivel de cuidado / location (opcional, array de enum). ' +
+            'Filtro por Nivel de cuidado (Level of Care) (opcional, array de enum). ' +
             'Nombre del campo en el backend: `loc` (sin la "s" final). Valores ' +
             'válidos: "ACUTE" (hospitales de cuidado agudo) o "SNF" (Skilled ' +
             'Nursing Facility — centro de enfermería especializada). Se envía ' +
@@ -1174,7 +1174,7 @@ const TOOLS_BASE: Anthropic.Tool[] = [
           type: 'array',
           items: { type: 'string', enum: ['ACUTE', 'SNF'] },
           description:
-            'Filtro por Location / Nivel de cuidado (opcional, array de enum). ' +
+            'Filtro por Nivel de cuidado (Level of Care) (opcional, array de enum). ' +
             'Se envía SIEMPRE como ARRAY: ej ["ACUTE"], ["SNF"] o ["ACUTE","SNF"]. ' +
             'Si el usuario no menciona nivel de cuidado, OMITE el campo.',
         },
@@ -1298,7 +1298,7 @@ const TOOLS_BASE: Anthropic.Tool[] = [
           type: 'array',
           items: { type: 'string', enum: ['ACUTE', 'SNF'] },
           description:
-            'Filtro por Location / Nivel de cuidado (opcional). Se envía como ' +
+            'Filtro por Nivel de cuidado (Level of Care) (opcional). Se envía como ' +
             'ARRAY. Si el usuario no menciona nivel de cuidado, OMITE el campo.',
         },
       },
@@ -1487,7 +1487,7 @@ const TOOLS_BASE: Anthropic.Tool[] = [
           type: 'array',
           items: { type: 'string', enum: ['ACUTE', 'SNF'] },
           description:
-            'Filtro por Location / Nivel de cuidado (opcional, array de enum). ' +
+            'Filtro por Nivel de cuidado (Level of Care) (opcional, array de enum). ' +
             'Se envía SIEMPRE como ARRAY. Si el usuario no menciona nivel, OMITE.',
         },
         idManejadorCaso: {
@@ -1636,7 +1636,7 @@ const TOOLS_BASE: Anthropic.Tool[] = [
           type: 'array',
           items: { type: 'string', enum: ['ACUTE', 'SNF'] },
           description:
-            'Filtro por Location / Nivel de cuidado (opcional). Se envía ' +
+            'Filtro por Nivel de cuidado (Level of Care) (opcional). Se envía ' +
             'como ARRAY. Si el usuario no menciona nivel de cuidado, OMITE.',
         },
       },
@@ -1773,7 +1773,7 @@ const TOOLS_BASE: Anthropic.Tool[] = [
           type: 'array',
           items: { type: 'string', enum: ['ACUTE', 'SNF'] },
           description:
-            'Filtro por Location / Nivel de cuidado (opcional, array de enum). ' +
+            'Filtro por Nivel de cuidado (Level of Care) (opcional, array de enum). ' +
             'Se envía SIEMPRE como ARRAY: ej ["ACUTE"], ["SNF"] o ' +
             '["ACUTE","SNF"]. Si el usuario no menciona nivel, OMITE el campo.',
         },
@@ -1940,7 +1940,7 @@ const TOOLS_BASE: Anthropic.Tool[] = [
           type: 'array',
           items: { type: 'string', enum: ['ACUTE', 'SNF'] },
           description:
-            'Filtro por Location / Nivel de cuidado (opcional, array de enum). ' +
+            'Filtro por Nivel de cuidado (Level of Care) (opcional, array de enum). ' +
             'Se envía SIEMPRE como ARRAY: ej ["ACUTE"], ["SNF"] o ' +
             '["ACUTE","SNF"]. Si el usuario no menciona nivel, OMITE el campo.',
         },
@@ -2116,7 +2116,7 @@ const TOOLS_BASE: Anthropic.Tool[] = [
           type: 'array',
           items: { type: 'string', enum: ['ACUTE', 'SNF'] },
           description:
-            'Filtro por Location / Nivel de cuidado (opcional, array de enum). ' +
+            'Filtro por Nivel de cuidado (Level of Care) (opcional, array de enum). ' +
             'Se envía SIEMPRE como ARRAY. Si el usuario no menciona nivel, OMITE.',
         },
         idAuditor: {
@@ -2304,7 +2304,7 @@ const TOOLS_BASE: Anthropic.Tool[] = [
           type: 'array',
           items: { type: 'string', enum: ['ACUTE', 'SNF'] },
           description:
-            'Filtro por Location / Nivel de cuidado (opcional). Se envía ' +
+            'Filtro por Nivel de cuidado (Level of Care) (opcional). Se envía ' +
             'como ARRAY. Si el usuario no menciona nivel de cuidado, OMITE.',
         },
         agruparPor: {
