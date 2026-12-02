@@ -3,7 +3,12 @@
 
   La base de los endpoints se resuelve en tiempo de carga del módulo:
     - process.env.AUDITA_API_URL si está definida (recomendado)
-    - default dev:  http://localhost:5146          (backend .NET local)
+    - default: https://auditta-backendauditta-yffe9d-1c109a-179-197-82-76.sslip.io
+
+  `AUDITA_API_URL` se lee de `.env` (dotenv lo carga en `main.ts` ANTES de
+  importar este módulo, así que el valor ya está disponible aquí). Si no está
+  definida, se usa el backend de Audita en producción. Para desarrollo local
+  hay que poner `AUDITA_API_URL=http://localhost:5146` en `.env`.
 
   Las URLs marcadas con `// export const` están DESHABILITADAS — la lógica
   del executor y las tools correspondientes también están comentadas. Sólo
@@ -14,9 +19,13 @@
   descomenta la definición de la tool correspondiente.
   ─────────────────────────────────────────────────────────────────────────*/
 
-const AUDITA_API_URL: string =
-  process.env.AUDITA_API_URL?.replace(/\/$/, '') ??
-  'https://auditta-backendauditta-yffe9d-1c109a-179-197-82-76.sslip.io';
+// `||` (no `??`) para que una variable vacía o sólo espacios caiga al default
+// en vez de producir URLs relativas. Se quita la barra final para no duplicar
+// el `/` al concatenar los paths.
+const AUDITA_API_URL: string = (
+  process.env.AUDITA_API_URL?.trim() ||
+  'https://auditta-backendauditta-yffe9d-1c109a-179-197-82-76.sslip.io'
+).replace(/\/$/, '');
 
 export const RESUMEN_FINANCIERO_HOSPITALES_URL = `${AUDITA_API_URL}/api/IaPreguntas/resumen-financiero-hospitales`;
 export const DETERMINACION_ADVERSA_MAS_FRECUENTE_URL = `${AUDITA_API_URL}/api/IaPreguntas/determinacion-adversa-mas-frecuente`;
