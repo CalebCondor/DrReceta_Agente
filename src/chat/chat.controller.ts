@@ -17,7 +17,6 @@ import { IsNumber, IsString, IsNotEmpty, IsOptional } from 'class-validator';
 import { AgentService } from '../agent/agent.service';
 import { ChatService } from './chat.service';
 import { ChatGateway } from './chat.gateway';
-import { extraerToken, resolverAlcance } from '../agent/scope/hospital-scope';
 import { sessions } from '../agent/state/session';
 class PreguntaRespuestaDto {
   @IsString()
@@ -113,32 +112,10 @@ export class ChatController {
         `len=${body.message.length} preview="${body.message.slice(0, 80).replace(/\n/g, ' ')}"`,
     );
     try {
-      // ─── Token de Audita ──────────────────────────────────────────────
-      // Llega por el header `Authorization: Bearer` o por el campo `token`
-      // del body (el frontend usa el body porque el rewrite de Next.js no
-      // garantiza reenviar el header). Se guarda en la sesión en memoria
-      // para poder reenviarlo a los endpoints de `/api/*` de Audita.
-      //
-      // El token NO se loguea en ningún punto.
-      const token = extraerToken(authorization, body.token);
-
-      if (token) {
-        // Se actualiza la sesión SIN perder lo que ya había (filtros
-        // activos, alcance hospitalario, nombre).
+      if (body.user_name) {
         const sesion = sessions.get(body.chat_id) ?? {};
-        sesion.token = token;
-        if (body.user_name) sesion.name = body.user_name;
+        sesion.name = body.user_name;
         sessions.set(body.chat_id, sesion);
-
-        // Se resuelve el alcance hospitalario ANTES de generar la
-        // respuesta: así el system prompt ya sabe a qué hospitales tiene
-        // acceso el usuario desde el primer turno.
-        await resolverAlcance(body.chat_id, token);
-      } else {
-        this.logger.warn(
-          `[chat] chat_id=${body.chat_id} llega SIN token: el agente no podrá ` +
-            `aplicar el alcance hospitalario del usuario.`,
-        );
       }
 
       const response = await this.agentService.chat(body.chat_id, body.message);

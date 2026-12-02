@@ -25,7 +25,7 @@
 
 import { Logger } from '@nestjs/common';
 import { apiGet, apiPost } from '../../api/http';
-import { HOSPITALES_ACCESO_URL } from '../../api/urls';
+const HOSPITALES_ACCESO_URL = '';
 import { sessions, type SessionScope } from '../state/session';
 
 const logger = new Logger('Alcance');
