@@ -7,7 +7,7 @@
 // Este módulo es el detector DETERMINISTA de esa regla: compara las métricas
 // que el usuario pidió con las métricas que la respuesta realmente entrega y
 // marca como EXTRAS las que nadie pidió (días, %, montos, totales, conteos,
-// determinaciones, días de estancia…).
+// determinaciones, días de hospitalización…).
 //
 // Complementa (no reemplaza) al prompt:
 //   · el prompt (bloque "RESPUESTA EXACTA" de `system.ts` + el bloque que se
@@ -113,11 +113,14 @@ const FAMILIAS: Familia[] = [
     stem: /\b(?:recuper\w*|recobr\w*)\b/i,
   },
   {
-    id: 'dias_estancia',
-    numero: 'días de estancia (LOS)',
+    id: 'dias_hospitalizacion',
+    numero: 'días de hospitalización (LOS)',
     // "LOS" es una sigla: NO puede ser case-insensitive (sería "los").
-    rotulos: [/d[ií]as?\s+(?:de\s+)?estancia/i, /\bLOS\b/],
-    stem: /\b(?:estancia|LOS)\b/,
+    rotulos: [
+      /d[ií]as?\s+(?:de\s+)?(?:estancia|hospitalizaci[óo]n)/i,
+      /\bLOS\b/,
+    ],
+    stem: /\b(?:estancia|[Hh]ospitalizaci[óo]n|LOS)\b/,
   },
   {
     id: 'monto_perdido',
@@ -447,7 +450,7 @@ function metricasDeLinea(linea: string, heredar: Familia | null): string[] {
   ───────────────────────────────────────────────────────────────────────────*/
 
 /** El mensaje del usuario habla de DÍAS (no de dinero). */
-const MENCIONA_DIAS = /\b(?:d[ií]as?|estancia)\b/i;
+const MENCIONA_DIAS = /\b(?:d[ií]as?|estancia|hospitalizaci[óo]n)\b/i;
 /** El mensaje del usuario habla de DINERO. */
 const MENCIONA_DINERO =
   /(?:\$|\bdinero\b|\bplata\b|\bmonto\w*\b|\bimporte\w*\b|\bfactur\w*\b|\bcosto\w*\b|\bvalor\w*\b)/i;

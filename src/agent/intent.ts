@@ -62,9 +62,11 @@ export const METRICAS_COMPARABLES: MetricaComparable[] = [
   },
   {
     clave: 'los',
-    etiqueta: 'Días de estancia (LOS) y % de días denegados sobre LOS',
-    detalle: 'cuánta estancia registró cada uno y qué parte se perdió.',
-    patron: /\bLOS\b|\bestancia\b|d[ií]as\s+de\s+estancia|\blength of stay\b/i,
+    etiqueta: 'Días de hospitalización (LOS) y % de días denegados sobre LOS',
+    detalle:
+      'cuántos días de hospitalización registró cada uno y qué parte se perdió.',
+    patron:
+      /\bLOS\b|\bestancia\b|\bhospitalizaci[óo]n\b|d[ií]as\s+de\s+(?:estancia|hospitalizaci[óo]n)|\blength of stay\b|\bhospitalization days\b/i,
   },
   {
     clave: 'monto_perdido',
@@ -135,9 +137,9 @@ const INDICADORES_DECLARADOS: RegExp[] = [
   // español "los" ("dame LOS 5 mejores hospitales") y toda consulta con
   // "los" se daba por declarada.
   /\bLOS\b/,
-  /\b(length of stay)\b/i,
-  /\bd[ií]as\s+de\s+estancia\b/i,
-  /\bestancia\b/i,
+  /\b(length of stay|hospitalization days)\b/i,
+  /\bd[ií]as\s+de\s+(?:estancia|hospitalizaci[óo]n)\b/i,
+  /\b(?:estancia|hospitalizaci[óo]n)\b/i,
   /\b(auditor[ií]a|auditor[ií]as|casos)\b/i,
   /\b(audits?|cases?)\b/i,
   /\b(determinaci[óo]n|determinaciones|adversa|adversas)\b/i,
@@ -298,7 +300,7 @@ export function menuDeMetricas(
       '',
       '- <b>Denied days</b>: how many days were denied.',
       '- <b>Denial rate</b>: the share of their own audits that ended denied.',
-      '- <b>Length of stay (LOS)</b> and <b>% of denied days over LOS</b>.',
+      '- <b>Hospitalization days (LOS)</b> and <b>% of denied days over LOS</b>.',
       '- <b>Lost amount ($)</b> and <b>loss rate</b>.',
       '- <b>Billed amount ($)</b> and <b>recovered amount ($)</b>.',
       '- <b>Recovered days</b> and <b>recovery rate</b>.',
@@ -316,7 +318,7 @@ export function menuDeMetricas(
     '',
     '- <b>D\u00edas denegados</b>: cu\u00e1ntos d\u00edas se negaron en cada uno.',
     '- <b>% de denegaci\u00f3n</b>: qu\u00e9 porcentaje de sus propias auditor\u00edas qued\u00f3 denegado en cada uno.',
-    '- <b>D\u00edas de estancia (LOS)</b> y <b>% de d\u00edas denegados sobre LOS</b>.',
+    '- <b>D\u00edas de hospitalizaci\u00f3n (LOS)</b> y <b>% de d\u00edas denegados sobre LOS</b>.',
     '- <b>Monto perdido ($)</b> y <b>% de p\u00e9rdida</b>: cu\u00e1nto dinero dej\u00f3 de recibir cada uno.',
     '- <b>Monto facturado ($)</b> y <b>monto recuperado ($)</b>.',
     '- <b>D\u00edas recuperados</b> y <b>% de recuperaci\u00f3n</b>.',

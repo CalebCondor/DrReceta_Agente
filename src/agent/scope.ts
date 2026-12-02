@@ -27,7 +27,7 @@
 export const DIMENSIONES_DISPONIBLES = [
   'Hospitales (catálogo de hospitales activos).',
   'Planes médicos: categorías, planes, niveles de cuidado (PlanNivel) y nivel de atención (ACUTE / SNF).',
-  'Indicadores operativos en días: días aprobados, días denegados, días recuperados y días de estancia (LOS).',
+  'Indicadores operativos en días: días aprobados, días denegados, días recuperados y días de hospitalización (LOS).',
   'Indicadores financieros: facturado, perdido, recuperado, potencial recuperable y sus porcentajes.',
   'Determinaciones adversas (conceptos / motivos de denegación) con sus días, montos y porcentajes.',
   'Auditores: desempeño (días y montos) y determinaciones asociadas.',
@@ -67,7 +67,7 @@ export const ALCANCE_DATOS: string = [
   '  2) Responde con una negativa breve y clara + el catálogo de lo que sí tienes. Plantilla:',
   '     "No tenemos información sobre <lo que pidió>. Los datos que sí manejamos son de auditoría',
   '     hospitalaria: hospitales, planes médicos, días aprobados, denegados y recuperados, días de',
-  '     estancia (LOS), facturación (facturado, perdido, recuperado y potencial recuperable),',
+  '     hospitalización (LOS), facturación (facturado, perdido, recuperado y potencial recuperable),',
   '     determinaciones adversas, y el desempeño de auditores, manejadores de caso y médicos de alta."',
   '  3) 🚫 NUNCA SUSTITUYAS la entidad pedida por otra que sí tienes. Si piden "la enfermera que',
   '     más días denegados tiene" y tú solo tienes médicos de alta, NO respondas con el ranking',
@@ -330,7 +330,7 @@ export function mensajeFueraDeAlcance(
     return (
       `We don't have information about ${lista}. ` +
       'The data we do have is hospital audit data: hospitals, medical plans, ' +
-      'approved / denied / recovered days and length of stay (LOS), billing ' +
+      'approved / denied / recovered days and hospitalization days (LOS), billing ' +
       '(billed, lost, recovered and recoverable potential), adverse ' +
       'determinations, and the performance of auditors, case handlers and ' +
       'attending physicians.'
@@ -340,7 +340,7 @@ export function mensajeFueraDeAlcance(
   return (
     `No tenemos informaci\u00f3n sobre ${lista}. ` +
     'Los datos que s\u00ed manejamos son de auditor\u00eda hospitalaria: hospitales, planes m\u00e9dicos, ' +
-    'd\u00edas aprobados, denegados y recuperados, d\u00edas de estancia (LOS), ' +
+    'd\u00edas aprobados, denegados y recuperados, d\u00edas de hospitalizaci\u00f3n (LOS), ' +
     'facturaci\u00f3n (facturado, perdido, recuperado y potencial recuperable), ' +
     'determinaciones adversas, y el desempe\u00f1o de auditores, manejadores de caso ' +
     'y m\u00e9dicos de alta.'

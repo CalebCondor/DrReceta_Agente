@@ -184,7 +184,7 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       'trae aprobados/denegados/recuperados y el usuario solo pidió denegados, devuelve SOLO denegados. ' +
       'NO agregues totales globales, promedios, comparaciones ni conclusiones: solo lo pedido.\n\n' +
       'CÓMO ELEGIR EL "MENOR" / "MAYOR" (ranking por hospital):\n' +
-      '  • `porHospital[]` NO viene ordenado por la métrica (viene por días de estancia). Para "qué ' +
+      '  • `porHospital[]` NO viene ordenado por la métrica (viene por días de hospitalización). Para "qué ' +
       'hospital tiene la MENOR cantidad / el MENOR % denegado" RECORRÉ TODOS los elementos y compará: ' +
       'el ganador es el de cifra MÁS BAJA, NO el primero del array. Lo mismo para el MÁXIMO.\n' +
       '  • Un hospital que aparece en `filtrosAplicados.hospitales` pero NO en `porHospital[]` NO ' +
@@ -285,7 +285,7 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       'días y monto, `consultar_determinacion_adversa_monto`.\n\n' +
       'MÉTRICAS:\n' +
       '  • `totalDiasDenegados` = suma de `dias_denegados` (lo ÚNICO que se rankea).\n' +
-      '  • `porcentajeDiasDenegadoComparadoConLos` = % de los días de estancia del universo que ' +
+      '  • `porcentajeDiasDenegadoComparadoConLos` = % de los días de hospitalización del universo que ' +
       'denegó esa determinación (tasa).\n\n' +
       'RANKINGS:\n' +
       '  • `items[]`: top-N por hospital (default API = 5), ordenado por `totalDiasDenegados` desc.\n' +
@@ -776,7 +776,7 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       'dinero) para un conjunto de hospitales, un período o un plan. Ejemplos: "qué determinación ' +
       'adversa costó más", "cuál fue el motivo más caro de las denegaciones", "en qué se perdió más ' +
       'dinero", "qué razón de denegación pesa más", "cuántos días se negaron por cada causa", ' +
-      '"cómo se reparten las denegaciones", "qué % de la estancia se perdió por denegaciones".\n\n' +
+      '"cómo se reparten las denegaciones", "qué % de los días de hospitalización se perdió por denegaciones".\n\n' +
       'CÓMO ELEGIR ENTRE LAS VARIANTES (mismo dato, distinta forma):\n' +
       '  • `consultar_determinacion_adversa_monto_consolidado` (esta): UNA fila por determinación ' +
       'adversa con los datos SUMADOS de todos los hospitales. Para el RANKING GLOBAL.\n' +
@@ -814,10 +814,10 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       '  • `totalDiasDenegados` (number) — Σ de días denegados del filtro.\n' +
       '  • `facturacionPerdida` (number) — Σ del dinero perdido del filtro (días denegados × precio del ' +
       'plan del nivel).\n' +
-      '  • `totalLos` (number) — Σ de los DÍAS DE ESTANCIA del filtro (las mismas auditorías, el mismo ' +
+      '  • `totalLos` (number) — Σ de los DÍAS DE HOSPITALIZACIÓN del filtro (las mismas auditorías, el mismo ' +
       'período, los mismos filtros). Es el denominador de la tasa de denegación.\n' +
       '  • `porcentajeDiasDenegadosVsTotalLos` (number) — TASA GLOBAL de denegación: qué % de los días ' +
-      'de estancia del filtro quedaron denegados. La API lo devuelve con 4 decimales (ej. 41.5902) pero ' +
+      'de hospitalización del filtro quedaron denegados. La API lo devuelve con 4 decimales (ej. 41.5902) pero ' +
       'AL MOSTRARLO poné 2 decimales (41.59%).\n' +
       '  • `items` (array) — una entrada por determinación adversa, ordenada por `diasDenegados` DESC. ' +
       'Cada item trae `determinacionAdversa` (nombre del motivo), `diasDenegados`, `facturacionPerdida`, ' +
@@ -839,9 +839,9 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       '  • `porcentajeDiasDenegadosVsTotalDiasDenegados` — CUOTA: qué % de todos los DÍAS DENEGADOS del ' +
       'filtro se deben a esta determinación. La suma de todos los items ≈ 100%. Si el usuario pregunta ' +
       '"¿qué parte de las denegaciones explica esta causa?", usá ESTE.\n' +
-      '  • `porcentajeDiasDenegadosVsTotalLos` — TASA: qué % de los DÍAS DE ESTANCIA del filtro denegó ' +
+      '  • `porcentajeDiasDenegadosVsTotalLos` — TASA: qué % de los DÍAS DE HOSPITALIZACIÓN del filtro denegó ' +
       'esta determinación (comparar contra `totalLos`). La suma puede SUPERAR 100% (una misma auditoría ' +
-      'puede tener varias determinaciones). Si el usuario pregunta "¿qué % de la estancia se perdió por ' +
+      'puede tener varias determinaciones). Si el usuario pregunta "¿qué % de los días de hospitalización se perdió por ' +
       'esto?", usá ESTE.\n' +
       '  • `porcentajeFacturacionPerdida` — qué % del DINERO perdido del filtro explica esta determinación. La ' +
       'suma ≈ 100%.\n\n' +
@@ -1131,7 +1131,7 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       'mismo nivel en los dos modos.\n\n' +
       'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): `totales` trae MUCHOS KPIs (días ' +
       'aprobados/denegados/recuperados, montos facturados/perdidos/recuperados, ' +
-      'número de casos, %, estancia). Mostrá SOLO la métrica que pidió el usuario: ' +
+      'número de casos, %, hospitalización). Mostrá SOLO la métrica que pidió el usuario: ' +
       'si pidió "qué médico denegó más días", una línea por médico con SUS días ' +
       'denegados y NADA más. Ignorá los KPIs sobrantes.',
     input_schema: {
@@ -1445,7 +1445,7 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       'manejadores en el mismo nivel en los tres modos.\n\n' +
       'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): los totales traen MUCHOS KPIs ' +
       '(días aprobados/denegados/recuperados, montos, número de casos, %, ' +
-      'estancia). Mostrá SOLO la métrica que pidió el usuario: si pidió "qué ' +
+      'hospitalización). Mostrá SOLO la métrica que pidió el usuario: si pidió "qué ' +
       'manejador perdió más dinero", una línea por manejador con SU monto ' +
       'perdido y NADA más. Ignorá los KPIs sobrantes.',
     input_schema: {
@@ -2074,7 +2074,7 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       'dos modos.\n\n' +
       'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): los totales traen MUCHOS KPIs ' +
       '(días aprobados/denegados/recuperados, montos, número de casos, %, ' +
-      'estancia). Mostrá SOLO la métrica que pidió el usuario: si pidió "qué ' +
+      'hospitalización). Mostrá SOLO la métrica que pidió el usuario: si pidió "qué ' +
       'auditor denegó más días", una línea por auditor con SUS días denegados ' +
       'y NADA más. Ignorá los KPIs sobrantes.',
     input_schema: {
@@ -2226,7 +2226,7 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       '`facturacionPerdida` y sus porcentajes. NO tienen `totales` (ni número de ' +
       'casos ni LOS): una determinación adversa SOLO se relaciona con días ' +
       'denegados y con el dinero perdido. NUNCA inventes ni menciones casos ' +
-      'o días de estancia de una determinación.\\n' +
+      'o días de hospitalización de una determinación.\\n' +
       '  • Los porcentajes de cada nodo se miden contra SU PADRE (el nivel de ' +
       'arriba), así que los hijos suman el 100% de su padre:\\n' +
       '    - `porcentajeDiasDenegadosvsTotalDenegados`: días denegados del ' +

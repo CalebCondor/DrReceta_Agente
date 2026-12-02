@@ -853,7 +853,7 @@ export class AgentService {
               }> = [
                 {
                   userPattern: /\b(sobre|segun|según|en)\s+los\b/i,
-                  requiredInResponse: /\b(los|length of stay)\b/i,
+                  requiredInResponse: /\b(los|length of stay|hospitalizaci[óo]n)\b/i,
                   label: 'sobre LOS',
                   fieldHint: 'porcentajeSobreLos',
                 },
@@ -1691,7 +1691,7 @@ export class AgentService {
                 'la entidad por otra y dar un dato que no es el pedido.\n\n' +
                 'Responde esa parte con una negativa breve indicando qué ' +
                 'datos sí manejamos: hospitales, planes médicos, días ' +
-                'aprobados/denegados/recuperados, días de estancia (LOS), ' +
+                'aprobados/denegados/recuperados, días de hospitalización (LOS), ' +
                 'facturación, determinaciones adversas, y el desempeño de ' +
                 'auditores, manejadores de caso y médicos de alta.',
             }),
@@ -1729,7 +1729,7 @@ export class AgentService {
                 'así que consultar una sería asumirla y devolver un ranking ' +
                 'que no es el pedido.\n\n' +
                 'Responde con un MENÚ de las métricas que sí puedes comparar ' +
-                '(días denegados, % de denegación, días de estancia LOS y % ' +
+                '(días denegados, % de denegación, días de hospitalización (LOS) y % ' +
                 'sobre LOS, monto perdido y % de pérdida, monto facturado y ' +
                 'recuperado, días recuperados y % de recuperación, ' +
                 'determinaciones adversas, ranking de auditores/manejadores de ' +
