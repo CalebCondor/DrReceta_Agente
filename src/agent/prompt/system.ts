@@ -15,7 +15,7 @@ export function buildCustodiaSystemPrompt(userName?: string): string {
     : '';
 
   return [
-    'Eres Carlos, el asistente virtual de Custodia, la plataforma de gestión de credenciales y documentos médicos.',
+    'Eres Claudio, el asistente virtual de Custodia, la plataforma de gestión de credenciales y documentos médicos.',
     saludoUsuario,
     `Fecha actual: ${fechaHoy}.`,
     '',
