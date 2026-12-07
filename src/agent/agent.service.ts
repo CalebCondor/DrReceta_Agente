@@ -3,7 +3,8 @@
 
 import { Injectable, Logger } from '@nestjs/common';
 import Anthropic from '@anthropic-ai/sdk';
-import { client, ANTHROPIC_MODEL, conversations } from './state';
+import { conversations } from './state';
+import { AiConfigService } from './ai-config.service';
 import { TOOLS } from './tools';
 import { executeTool } from './executor';
 import { buildSystem } from './system';
@@ -19,6 +20,7 @@ export class AgentService {
     private readonly db: DbService,
     private readonly chatGateway: ChatGateway,
     private readonly mailAlert: MailAlertService,
+    private readonly aiConfig: AiConfigService,
   ) {}
 
   /** Carga el historial desde la base de datos si la memoria en vivo está vacía */
@@ -180,10 +182,13 @@ export class AgentService {
     ]);
     const collected: string[] = [];
 
+    const anthropicClient = await this.aiConfig.getClient();
+    const anthropicModel = await this.aiConfig.getModel();
+
     for (let round = 0; round < 10; round++) {
       const systemPrompt = await buildSystem(chatId, this.db);
-      const response = await client.messages.create({
-        model: ANTHROPIC_MODEL,
+      const response = await anthropicClient.messages.create({
+        model: anthropicModel,
         max_tokens: 4096,
         system: systemPrompt,
         tools: TOOLS,
@@ -285,9 +290,11 @@ export class AgentService {
     const freshMessages: Anthropic.MessageParam[] = [
       { role: 'user', content: userText },
     ];
+    const anthropicClient = await this.aiConfig.getClient();
+    const anthropicModel = await this.aiConfig.getModel();
     const systemPrompt = await buildSystem(chatId, this.db);
-    const response = await client.messages.create({
-      model: ANTHROPIC_MODEL,
+    const response = await anthropicClient.messages.create({
+      model: anthropicModel,
       max_tokens: 2048,
       system: systemPrompt,
       tools: TOOLS,

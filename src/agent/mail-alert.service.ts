@@ -1,5 +1,6 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import nodemailer from 'nodemailer';
+import { AiConfigService } from './ai-config.service';
 
 const ALERT_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
@@ -12,6 +13,8 @@ export class MailAlertService implements OnModuleInit {
   private recipients: string[] = [];
   private lastSentAt = 0;
   private enabled = false;
+
+  constructor(private readonly aiConfig: AiConfigService) {}
 
   onModuleInit() {
     const password = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, '');
@@ -86,7 +89,10 @@ export class MailAlertService implements OnModuleInit {
 
     const subject = '😔 Los agentes de Mary y Ana necesitan recarga';
     const nowIso = new Date().toISOString();
-    const model = process.env.ANTHROPIC_MODEL ?? 'desconocido';
+    const model =
+      this.aiConfig.getCurrentModelSync() ||
+      process.env.ANTHROPIC_MODEL ||
+      'desconocido';
     const safeDetail = this.escapeHtml(detail);
     const safeText = this.escapeText(detail);
 
