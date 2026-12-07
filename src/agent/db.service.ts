@@ -54,6 +54,13 @@ CREATE TABLE IF NOT EXISTS conocimiento_especifico (
         pausado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         reanudado_en TIMESTAMP NULL
       );
+      CREATE TABLE IF NOT EXISTS configuracion_ia (
+        id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+        provider TEXT NOT NULL DEFAULT 'anthropic',
+        anthropic_api_key TEXT,
+        anthropic_model TEXT,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
     `);
     this.logger.log('Database initialized successfully.');
   }
