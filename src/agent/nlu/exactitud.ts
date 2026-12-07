@@ -73,17 +73,18 @@ interface Familia {
 
 const FAMILIAS: Familia[] = [
   {
-    // Va PRIMERO: "facturación esperada" y "potencial recuperable" son
-    // magnitudes de pérdida, no de facturación.
-    id: 'potencial_recuperable',
-    monto: 'potencial recuperable',
+    // Va PRIMERO: "facturación esperada" (antes "potencial recuperable") es lo
+    // que se pudo haber facturado si todos los días hubieran sido aprobados.
+    id: 'facturacion_esperada',
+    monto: 'facturación esperada',
     rotulos: [
-      /potencial\s+recuperable/i,
       /facturaci[óo]n\s+esperada/i,
+      /potencial\s+recuperable/i,
       /oportunidad\s+perdida/i,
       /ingreso\s+perdido/i,
+      /techo\s+facturable/i,
     ],
-    stem: /\b(?:potencial|oportunidad\s+perdida|ingreso\s+perdido)\b/i,
+    stem: /\b(?:facturaci[óo]n\s+esperada|se\s+pudo\s+haber\s+facturado|si\s+todos\s+los\s+d[ií]as\s+hubieran\s+sido\s+aprobados|techo\s+facturable|potencial|oportunidad\s+perdida|ingreso\s+perdido)\b/i,
   },
   {
     id: 'dias_denegados',
@@ -131,19 +132,26 @@ const FAMILIAS: Familia[] = [
       /facturaci[óo]n\s+perdida/i,
       /monto\s+perdido/i,
       /dinero\s+perdido/i,
+      /no\s+(?:se\s+)?factur\w*/i,
+      /dej[óo]\s+de\s+factur\w*/i,
+      /sin\s+factur\w*/i,
       /p[eé]rdid\w*/i,
       /perdi\w*/i,
     ],
-    stem: /\b(?:perdi\w*|pierd\w*|p[eé]rdid\w*)\b/i,
+    stem: /\b(?:perdi\w*|pierd\w*|p[eé]rdid\w*|hizo\s+que\s+no\s+(?:se\s+)?factur\w*|no\s+(?:se\s+)?factur\w*|dej[óo]\s+de\s+factur\w*|sin\s+factur\w*|no\s+pudo\s+factur\w*|impidi[óo]\s+(?:que\s+se\s+)?factur\w*|dej[óo]\s+de\s+(?:recibir|ingresar|cobrar))\b/i,
   },
   {
     id: 'monto_facturado',
     monto: 'monto facturado',
     pct: '% de facturación',
     esPorcentaje: true,
-    // "facturación perdida" y "facturación esperada" son de OTRA familia:
-    // el lookahead negativo evita que entren aquí.
-    rotulos: [/facturad\w*/i, /facturaci[óo]n(?!\s+(?:perd|esperad)\w*)/i],
+    // "facturación perdida", "facturación esperada" y facturación negada
+    // ("no se facturó", "dejó de facturar", "sin facturar") son de OTRA familia.
+    rotulos: [
+      /(?<!\bno\s)(?<!\bno\s+se\s)(?<!\bsin\s)\bfacturad\w*/i,
+      /(?<!\bno\s)(?<!\bno\s+se\s)(?<!\bdej[óo]\s+de\s)(?<!\bsin\s)\bfactur[óo](?!\w)/i,
+      /facturaci[óo]n(?!\s+(?:perd|esperad)\w*)/i,
+    ],
     stem: /\bfactur\w*\b/i,
   },
   {
@@ -464,8 +472,35 @@ function metricasPedidasPor(pedido: string): Set<string> {
   const pct = MENCIONA_PORCENTAJE.test(pedido);
   let pideDeterminaciones = false;
 
+  // Copia del pedido sin frases de facturación perdida/esperada/negada, para
+  // que `monto_facturado.stem` (`/\bfactur\w*\b/i`) NO se dispare cuando el
+  // usuario pregunta por "facturación perdida", "facturación esperada" o
+  // "cuánto no se facturó / dejó de facturar".
+  const pedidoParaFacturado = pedido
+    .replace(/\bfacturaci[óo]n\s+(?:perd\w*|esperad\w*)\b/gi, ' ')
+    .replace(/\bse\s+pudo\s+haber\s+facturado\b/gi, ' ')
+    .replace(/\bhizo\s+que\s+no\s+(?:se\s+)?factur\w*\b/gi, ' ')
+    .replace(/\bno\s+(?:se\s+)?factur\w*\b/gi, ' ')
+    .replace(/\bdej[óo]\s+de\s+factur\w*\b/gi, ' ')
+    .replace(/\bsin\s+factur\w*\b/gi, ' ')
+    .replace(/\bno\s+pudo\s+factur\w*\b/gi, ' ')
+    .replace(/\bimpidi[óo]\s+(?:que\s+se\s+)?factur\w*\b/gi, ' ');
+
+  // Copia del pedido sin la cláusula hipotética de facturación esperada, para
+  // que "si todos los días hubieran sido aprobados" no dispare `dias_aprobados`.
+  const pedidoParaAprobados = pedido.replace(
+    /\bsi\s+todos\s+los\s+d[ií]as\s+hubieran\s+sido\s+aprobados\b/gi,
+    ' ',
+  );
+
   for (const familia of FAMILIAS) {
-    if (!familia.stem.test(pedido)) continue;
+    const textoEval =
+      familia.id === 'monto_facturado'
+        ? pedidoParaFacturado
+        : familia.id === 'dias_aprobados'
+          ? pedidoParaAprobados
+          : pedido;
+    if (!familia.stem.test(textoEval)) continue;
 
     if (familia.id === 'determinaciones') {
       pideDeterminaciones = true;

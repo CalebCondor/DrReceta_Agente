@@ -28,7 +28,7 @@ export const DIMENSIONES_DISPONIBLES = [
   'Hospitales (catálogo de hospitales activos).',
   'Planes médicos: categorías, planes, niveles de cuidado (PlanNivel) y nivel de atención (ACUTE / SNF).',
   'Indicadores operativos en días: días aprobados, días denegados, días recuperados y días de hospitalización (LOS).',
-  'Indicadores financieros: facturado, perdido, recuperado, potencial recuperable y sus porcentajes.',
+  'Indicadores financieros: facturación final, facturación perdida, facturación esperada, monto recuperado y sus porcentajes.',
   'Determinaciones adversas (conceptos / motivos de denegación) con sus días, montos y porcentajes.',
   'Auditores: desempeño (días y montos) y determinaciones asociadas.',
   'Manejadores de caso: desempeño (días y montos) y determinaciones asociadas.',
@@ -67,7 +67,7 @@ export const ALCANCE_DATOS: string = [
   '  2) Responde con una negativa breve y clara + el catálogo de lo que sí tienes. Plantilla:',
   '     "No tenemos información sobre <lo que pidió>. Los datos que sí manejamos son de auditoría',
   '     hospitalaria: hospitales, planes médicos, días aprobados, denegados y recuperados, días de',
-  '     hospitalización (LOS), facturación (facturado, perdido, recuperado y potencial recuperable),',
+  '     hospitalización (LOS), facturación (facturación final, facturación perdida, facturación esperada y monto recuperado),',
   '     determinaciones adversas, y el desempeño de auditores, manejadores de caso y médicos de alta."',
   '  3) 🚫 NUNCA SUSTITUYAS la entidad pedida por otra que sí tienes. Si piden "la enfermera que',
   '     más días denegados tiene" y tú solo tienes médicos de alta, NO respondas con el ranking',
@@ -109,7 +109,7 @@ const MENCIONES_DE_ALCANCE_VALIDO: Array<{
   { patron: /\bnursing\s+home\b/gi, sustituto: ' ' },
   // "SNF" (siglas del nivel de cuidado).
   { patron: /\bSNF\b/g, sustituto: ' ' },
-  // "ingreso perdido" es el potencial recuperable (indicador EN ALCANCE).
+  // "ingreso perdido" / "ingreso potencial" son sinónimos de facturación esperada (indicador EN ALCANCE).
   { patron: /\bingreso\s+perdido\b/gi, sustituto: ' ' },
   { patron: /\bingreso\s+potencial\b/gi, sustituto: ' ' },
 ];
@@ -331,7 +331,7 @@ export function mensajeFueraDeAlcance(
       `We don't have information about ${lista}. ` +
       'The data we do have is hospital audit data: hospitals, medical plans, ' +
       'approved / denied / recovered days and hospitalization days (LOS), billing ' +
-      '(billed, lost, recovered and recoverable potential), adverse ' +
+      '(final billing, lost billing, expected billing and recovered amount), adverse ' +
       'determinations, and the performance of auditors, case handlers and ' +
       'attending physicians.'
     );
@@ -341,7 +341,7 @@ export function mensajeFueraDeAlcance(
     `No tenemos informaci\u00f3n sobre ${lista}. ` +
     'Los datos que s\u00ed manejamos son de auditor\u00eda hospitalaria: hospitales, planes m\u00e9dicos, ' +
     'd\u00edas aprobados, denegados y recuperados, d\u00edas de hospitalizaci\u00f3n (LOS), ' +
-    'facturaci\u00f3n (facturado, perdido, recuperado y potencial recuperable), ' +
+    'facturaci\u00f3n (facturaci\u00f3n final, facturaci\u00f3n perdida, facturaci\u00f3n esperada y monto recuperado), ' +
     'determinaciones adversas, y el desempe\u00f1o de auditores, manejadores de caso ' +
     'y m\u00e9dicos de alta.'
   );

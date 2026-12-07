@@ -1750,6 +1750,12 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       '`porcentajeFacturacionPerdida` del payload — NO lo calcules dividiendo ' +
       'facturacionPerdida entre facturacionFinal ni sumando nada. El techo ' +
       'facturable ya viene como `facturacionEsperada` en `totales`: NO lo inventes.\n\n' +
+      '  • `facturacionFinal` = facturación final (efectivamente facturada).\\n' +
+      '  • `facturacionPerdida` = facturación perdida (proveniente de los días denegados). ' +
+      'Sinónimos del usuario: "cuánto no se facturó", "hizo que no se facture", "dejó de facturar", ' +
+      '"dinero no facturado", "sin facturar" → SIEMPRE es `facturacionPerdida`, NUNCA `facturacionFinal`.\\n' +
+      '  • `facturacionEsperada` = facturación esperada (lo que se pudo haber facturado si todos ' +
+      'los días hubieran sido aprobados). NUNCA la llames "potencial recuperable" al usuario.\\n\\n' +
       'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): cada manejador trae varios montos ' +
       '(final, perdido, recuperado) y varios porcentajes. Mostrá SOLO la ' +
       'métrica que pidió el usuario: si pidió "cuánto dinero perdió cada ' +
@@ -1919,6 +1925,12 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       'corresponda al nivel) — NO lo calcules dividiendo facturacionPerdida entre ' +
       'facturacionFinal ni sumando nada. `facturacionEsperada` SÍ existe: es el ' +
       'denominador de esos porcentajes.\n\n' +
+      '  • `facturacionFinal` = facturación final (efectivamente facturada).\\n' +
+      '  • `facturacionPerdida` = facturación perdida (proveniente de los días denegados). ' +
+      'Sinónimos del usuario: "cuánto no se facturó", "hizo que no se facture", "dejó de facturar", ' +
+      '"dinero no facturado", "sin facturar" → SIEMPRE es `facturacionPerdida`, NUNCA `facturacionFinal`.\\n' +
+      '  • `facturacionEsperada` = facturación esperada (lo que se pudo haber facturado si todos ' +
+      'los días hubieran sido aprobados). NUNCA la llames "potencial recuperable" al usuario.\\n\\n' +
       'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): cada auditor trae varios montos ' +
       '(final, perdido, recuperado) y varios porcentajes. Mostrá SOLO la ' +
       'métrica que pidió el usuario: si pidió "cuánto dinero perdió cada ' +
