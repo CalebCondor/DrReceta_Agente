@@ -384,3 +384,29 @@ describe('tools · consultar_facturacion_auditor_hospitales · agruparPor', () =
     expect(d).toContain('porcentajeXDelPlan');
   });
 });
+
+describe('tools · ENTREGA_EXACTA · cardinalidad', () => {
+  const dataTools = (
+    TOOLS as unknown as Array<{ name: string; description: string }>
+  ).filter(
+    (t) =>
+      t.name.startsWith('consultar_') ||
+      t.name === 'obtener_planes_por_hospital_con_loc',
+  );
+
+  it('todas las data tools instruyen responder SOLO con el ganador ante preguntas en singular', () => {
+    expect(dataTools.length).toBeGreaterThan(0);
+    for (const tool of dataTools) {
+      expect(tool.description).toContain('responde SOLO con el ganador');
+      expect(tool.description).toContain('SIN listar el resto del ranking');
+    }
+  });
+
+  it('ninguna tool contradice la regla pidiendo una línea por entidad ante preguntas en singular', () => {
+    for (const tool of dataTools) {
+      expect(tool.description).not.toMatch(
+        /si pidi[óo]\s+"qu[ée]\s+(auditor|m[ée]dico|manejador|concepto|determinaci[óo]n)[^"]*",\s*una l[íi]nea por/i,
+      );
+    }
+  });
+});

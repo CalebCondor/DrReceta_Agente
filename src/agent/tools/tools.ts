@@ -321,9 +321,12 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       'concepto. Si agrupas por plan, una sección por plan (encabezado en <b>) y dentro la lista con guion.\n\n' +
       'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): el ranking se mide por DÍAS DENEGADOS ' +
       '(`totalDiasDenegados`). Mostrá SOLO la métrica que pidió el usuario: si ' +
-      'pidió "qué concepto denegó más días", una línea por concepto con SUS ' +
-      'días denegados y NADA más (ni montos, ni los otros porcentajes, ni un ' +
-      'total). Ignorá los campos extra.',
+      'pidió en singular "qué concepto denegó más días", responde SOLO con el ' +
+      'concepto ganador (o, si varios comparten el mismo valor, indica cuántos ' +
+      'tienen ese mismo valor sin usar la palabra "empatados") y SUS días denegados, SIN ' +
+      'listar el resto. Solo devuelve una línea por concepto si pidió un ' +
+      'ranking, top N o todos (y NADA más: ni montos, ni los otros porcentajes, ' +
+      'ni un total). Ignorá los campos extra.',
     input_schema: {
       type: 'object',
       properties: {
@@ -436,8 +439,11 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       '<b>. Si agrupas por plan, una sección por plan (encabezado en <b>) y dentro la lista con guion.\n\n' +
       'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): el ranking se mide por DÍAS DENEGADOS ' +
       '(`totalDiasDenegados`). Mostrá SOLO la métrica que pidió el usuario: si ' +
-      'pidió "qué concepto genera más días denegados", una línea por concepto ' +
-      'con SUS días denegados y NADA más (ni montos, ni porcentajes, ni un ' +
+      'pidió en singular "qué concepto genera más días denegados", responde SOLO ' +
+      'con el concepto ganador (o, si varios comparten el mismo valor, indica cuántos ' +
+      'tienen ese mismo valor sin usar la palabra "empatados") y SUS días denegados, ' +
+      'SIN listar el resto. Solo devuelve una línea por concepto si pidió un ' +
+      'ranking, top N o todos (y NADA más: ni montos, ni porcentajes, ni un ' +
       'total). Ignorá los campos extra.',
     input_schema: {
       type: 'object',
@@ -858,9 +864,12 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       '  • Si el usuario pregunta por un hospital concreto, usá la tool `consultar_determinacion_adversa_monto` ' +
       '(partida por hospital) en vez de esta.\n\n' +
       'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): cada item trae `diasDenegados`, `facturacionPerdida` y tres ' +
-      'porcentajes. Mostrá SOLO lo que el usuario pidió: si pidió "qué determinación costó más en ' +
-      'dinero", una línea por determinación con SU monto perdido y NADA más (ni días, ni los otros ' +
-      'porcentajes, ni un total). Ignorá los campos extra.',
+      'porcentajes. Mostrá SOLO lo que el usuario pidió: si pidió en singular "qué determinación costó más ' +
+      'en dinero", responde SOLO con la determinación ganadora (o, si varias comparten ' +
+      'el mismo valor, indica cuántas tienen ese mismo valor sin usar la palabra ' +
+      '"empatadas") y SU monto ' +
+      'perdido, SIN listar el resto. Solo devuelve una línea por determinación si pidió un ranking, top N, ' +
+      'desglose o todos (y NADA más: ni días, ni los otros porcentajes, ni un total). Ignorá los campos extra.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1132,8 +1141,11 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): `totales` trae MUCHOS KPIs (días ' +
       'aprobados/denegados/recuperados, montos facturados/perdidos/recuperados, ' +
       'número de casos, %, hospitalización). Mostrá SOLO la métrica que pidió el usuario: ' +
-      'si pidió "qué médico denegó más días", una línea por médico con SUS días ' +
-      'denegados y NADA más. Ignorá los KPIs sobrantes.',
+      'si pidió en singular "qué médico denegó más días", responde SOLO con el médico ' +
+      'ganador (o, si varios comparten el mismo valor, indica cuántos tienen ese ' +
+      'mismo valor sin usar la palabra "empatados") y SUS días denegados, SIN listar el resto. ' +
+      'Solo devuelve una línea por médico si pidió un ranking, top N, desglose o todos. ' +
+      'Ignorá los KPIs sobrantes.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1258,8 +1270,10 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       '<br>, ni columnas alineadas.\n\n' +
       'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): cada concepto trae días denegados, ' +
       'dinero perdido y porcentajes. Mostrá SOLO la métrica que pidió el ' +
-      'usuario: si pidió "qué concepto deniega más del Dr. X", una línea por ' +
-      'concepto con SUS días denegados y NADA más. Ignorá los campos extra.',
+      'usuario: si pidió en singular "qué concepto deniega más del Dr. X", ' +
+      'responde SOLO con el concepto ganador (y empatados si hay empate) y SUS ' +
+      'días denegados, SIN listar el resto. Solo devuelve una línea por concepto ' +
+      'si pidió un ranking, top N o todos. Ignorá los campos extra.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1445,9 +1459,12 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       'manejadores en el mismo nivel en los tres modos.\n\n' +
       'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): los totales traen MUCHOS KPIs ' +
       '(días aprobados/denegados/recuperados, montos, número de casos, %, ' +
-      'hospitalización). Mostrá SOLO la métrica que pidió el usuario: si pidió "qué ' +
-      'manejador perdió más dinero", una línea por manejador con SU monto ' +
-      'perdido y NADA más. Ignorá los KPIs sobrantes.',
+      'hospitalización). Mostrá SOLO la métrica que pidió el usuario: si pidió ' +
+      'en singular "qué manejador perdió más dinero", responde SOLO con el ' +
+      'manejador ganador (o, si varios comparten el mismo valor, indica cuántos ' +
+      'tienen ese mismo valor sin usar la palabra "empatados") y SU monto perdido, SIN ' +
+      'listar el resto. Solo devuelve una línea por manejador si pidió un ' +
+      'ranking, top N, desglose o todos. Ignorá los KPIs sobrantes.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1587,8 +1604,10 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       '<li>, <br>, ni columnas alineadas.\n\n' +
       'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): cada concepto trae días denegados, ' +
       'dinero perdido y porcentajes. Mostrá SOLO la métrica que pidió el ' +
-      'usuario: si pidió "qué concepto deniega más del manejador X", una línea ' +
-      'por concepto con SUS días denegados y NADA más. Ignorá los campos extra.',
+      'usuario: si pidió en singular "qué concepto deniega más del manejador X", ' +
+      'responde SOLO con el concepto ganador (y empatados si hay empate) y SUS ' +
+      'días denegados, SIN listar el resto. Solo devuelve una línea por concepto ' +
+      'si pidió un ranking, top N o todos. Ignorá los campos extra.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1678,10 +1697,13 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       '  • NO tiene filtro por ID de manejador: el endpoint SIEMPRE devuelve ' +
       'el desglose completo (un manejador por fila) bajo los filtros ' +
       'aplicados. La IA ordena / filtra el resultado según la pregunta.\\n' +
-      '  • Si el usuario pregunta por "el manejador que más perdió en ' +
+      '  • Si el usuario pregunta en singular por "el manejador que más perdió en ' +
       'octubre", llama con el rango de octubre (`fechaInicio` = 1 de ' +
-      'octubre, `fechaFin` = último día del mes) y devuelve el ' +
-      'ranking ordenado por monto perdido descendente.\\n\\n' +
+      'octubre, `fechaFin` = último día del mes) y responde SOLO con el ' +
+      'manejador ganador (o, si varios comparten el mismo valor, indica cuántos ' +
+      'tienen ese mismo valor sin usar la palabra "empatados") y SU monto perdido, SIN ' +
+      'listar al resto. Solo devuelve el ranking si el usuario pidió un ranking ' +
+      'o todos los manejadores.\\n\\n' +
       'PRERREQUISITOS:\\n' +
       '  • Antes de invocar esta tool, DEBES llamar antes a ' +
       '`obtener_planes_disponibles` para resolver nombre → ID de planes ' +
@@ -1814,10 +1836,12 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       '  • NO tiene filtro por ID de auditor: el endpoint SIEMPRE devuelve ' +
       'el desglose completo (un auditor por fila) bajo los filtros aplicados. ' +
       'La IA ordena / filtra el resultado según la pregunta.\\n' +
-      '  • Si el usuario pregunta por "el auditor que más perdió en octubre", ' +
+      '  • Si el usuario pregunta en singular por "el auditor que más perdió en octubre", ' +
       'llama con el rango de octubre (`fechaInicio` = 1 de octubre, ' +
-      '`fechaFin` = último día del mes) y devuelve el ranking ' +
-      'ordenado por monto perdido descendente.\\n\\n' +
+      '`fechaFin` = último día del mes) y responde SOLO con el auditor ganador ' +
+      '(o, si varios comparten el mismo valor, indica cuántos tienen ese mismo ' +
+      'valor sin usar la palabra "empatados") y SU monto perdido, SIN listar al resto. ' +
+      'Solo devuelve el ranking si el usuario pidió un ranking o todos los auditores.\\n\\n' +
       'PRERREQUISITOS:\\n' +
       '  • Antes de invocar esta tool, DEBES llamar antes a ' +
       '`obtener_planes_disponibles` para resolver nombre → ID de planes ' +
@@ -2074,9 +2098,12 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       'dos modos.\n\n' +
       'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): los totales traen MUCHOS KPIs ' +
       '(días aprobados/denegados/recuperados, montos, número de casos, %, ' +
-      'hospitalización). Mostrá SOLO la métrica que pidió el usuario: si pidió "qué ' +
-      'auditor denegó más días", una línea por auditor con SUS días denegados ' +
-      'y NADA más. Ignorá los KPIs sobrantes.',
+      'hospitalización). Mostrá SOLO la métrica que pidió el usuario: si pidió ' +
+      'en singular "qué auditor denegó más días", responde SOLO con el auditor ' +
+      'ganador (o, si varios comparten el mismo valor, indica cuántos tienen ese ' +
+      'mismo valor sin usar la palabra "empatados") y SUS días denegados, SIN listar el ' +
+      'resto. Solo devuelve una línea por auditor si pidió un ranking, top N, ' +
+      'desglose o todos. Ignorá los KPIs sobrantes.',
     input_schema: {
       type: 'object',
       properties: {
@@ -2252,8 +2279,10 @@ const TOOLS_BASE: Anthropic.Tool[] = [
       '<li>, <br>, ni columnas alineadas.\\n\\n' +
       'PRINCIPIO DE MINIMIZACIÓN (CRÍTICO): cada concepto trae días denegados, ' +
       'dinero perdido y porcentajes. Mostrá SOLO la métrica que pidió el ' +
-      'usuario: si pidió "qué concepto deniega más del auditor X", una línea ' +
-      'por concepto con SUS días denegados y NADA más. Ignorá los campos extra.\\n\\n' +
+      'usuario: si pidió en singular "qué concepto deniega más del auditor X", ' +
+      'responde SOLO con el concepto ganador (y empatados si hay empate) y SUS ' +
+      'días denegados, SIN listar el resto. Solo devuelve una línea por concepto ' +
+      'si pidió un ranking, top N o todos. Ignorá los campos extra.\\n\\n' +
       'LEE LA JERARQUÍA SEGÚN `agruparPor`: la RAÍZ siempre es el auditor ' +
       '(`idAuditor`, `nombreCompleto`, `totales`); sus hijos están en ' +
       '`nodos[]` y son determinaciones (1), planes (2), hospitales (3) o ' +
@@ -2345,7 +2374,14 @@ const ENTREGA_EXACTA =
   '\n\n' +
   '🎯 ENTREGA EXACTA (OBLIGATORIA): el usuario pidió UNA cosa. ' +
   'Muestra SOLO esa métrica, con el desglose (hospital / plan / persona) y el ' +
-  'período que pidió. Esta herramienta devuelve muchos más campos: NO los ' +
+  'período que pidió. Si preguntó en SINGULAR por el mayor/menor/ganador ' +
+  '("¿cuál es el…?", "¿qué auditor/médico/manejador/hospital/plan/concepto…?"), ' +
+  'responde SOLO con el ganador (si varios comparten exactamente el mismo ' +
+  'valor, indica cuántos tienen ese mismo valor y menciónalos, p. ej. "hay 2 ' +
+  'con la misma cantidad", SIN usar la palabra "empatados" ni "empate"), SIN ' +
+  'listar el resto del ranking ni "para contexto completo". Solo lista varias entidades ' +
+  'cuando el usuario pida un ranking, top N, comparación, desglose ("por…", ' +
+  '"cada…") o "todos". Esta herramienta devuelve muchos más campos: NO los ' +
   'muestres si el usuario no los pidió (ni días, ni %, ni otros montos, ni ' +
   'totales, ni conteos, ni determinaciones, ni comparaciones). ' +
   'La ÚNICA información extra que se permite es la LÍNEA DE FILTROS ' +
