@@ -76,7 +76,10 @@ export async function apiPost(
     'Content-Type': 'application/json',
     'ngrok-skip-browser-warning': 'true',
   };
-  if (token) headers['Authorization'] = `Bearer ${token}`;
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+    headers['Cookie'] = `auth_token=${token}`;
+  }
 
   return runRequest(
     { method: 'POST', url, request: data },
@@ -92,7 +95,10 @@ export async function apiGet(
   const headers: Record<string, string> = {
     'ngrok-skip-browser-warning': 'true',
   };
-  if (token) headers['Authorization'] = `Bearer ${token}`;
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+    headers['Cookie'] = `auth_token=${token}`;
+  }
 
   const qs = new URLSearchParams(params).toString();
   const fullUrl = qs ? `${url}?${qs}` : url;

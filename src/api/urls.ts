@@ -22,7 +22,7 @@
 // `||` (no `??`) para que una variable vacía o sólo espacios caiga al default
 // en vez de producir URLs relativas. Se quita la barra final para no duplicar
 // el `/` al concatenar los paths.
-const AUDITA_API_URL: string = (
+export const AUDITA_API_URL: string = (
   process.env.AUDITA_API_URL?.trim() ||
   'https://auditta-backendauditta-yffe9d-1c109a-179-197-82-76.sslip.io'
 ).replace(/\/$/, '');

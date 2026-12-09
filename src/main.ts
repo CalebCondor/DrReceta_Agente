@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { WsAdapter } from '@nestjs/platform-ws';
 import { AppModule } from './app.module';
+import { AUDITA_API_URL } from './api/urls';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -22,6 +23,7 @@ async function bootstrap() {
   const port = process.env.PORT ?? 3001;
   await app.listen(port);
   console.log(`Server running on: http://localhost:${port}`);
+  console.log(`Audita API URL: ${AUDITA_API_URL}`);
 }
 bootstrap().catch((err) => {
   console.error('Error starting server', err);

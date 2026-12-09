@@ -25,7 +25,7 @@
 
 import { Logger } from '@nestjs/common';
 import { apiGet, apiPost } from '../../api/http';
-import { HOSPITALES_ACCESO_URL } from '../../api/urls';
+import { AUDITA_API_URL, HOSPITALES_ACCESO_URL } from '../../api/urls';
 import { sessions, type SessionScope } from '../state/session';
 
 const logger = new Logger('Alcance');
@@ -184,9 +184,12 @@ export async function resolverAlcance(
   const payload = await apiGet(HOSPITALES_ACCESO_URL, {}, token);
 
   if (!payload || payload['success'] === false) {
+    const errText = String(payload?.['error'] ?? 'respuesta vacía');
+    const hint401 = /401|Unauthorized/i.test(errText)
+      ? ` (el token fue rechazado por ${AUDITA_API_URL}; verifica que AUDITA_API_URL coincida con NEXT_PUBLIC_BACKEND_API_URL del frontend y que la sesión no haya expirado)`
+      : '';
     logger.warn(
-      `No se pudo resolver el alcance hospitalario del chat ${chatId}: ` +
-        `${String(payload?.['error'] ?? 'respuesta vacía')}`,
+      `No se pudo resolver el alcance hospitalario del chat ${chatId}: ${errText}${hint401}`,
     );
     return null;
   }
