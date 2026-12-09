@@ -279,7 +279,36 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
         ON memoria_largo_plazo (chat_id, clave_indice);
     `);
 
-    // ─── historial_mensajes ────────────────────────────────────────────────
+    // ─── chats (1 usuario -> N chats) ──────────────────────────────────────
+    await req.query(`
+      IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name = 'chats')
+      BEGIN
+        CREATE TABLE dbo.chats (
+          chat_id BIGINT IDENTITY(1,1) NOT NULL,
+          usuario_id INT NOT NULL,
+          titulo NVARCHAR(200) NOT NULL CONSTRAINT DF_chats_titulo DEFAULT N'Nueva conversación',
+          created_at DATETIME2 NOT NULL CONSTRAINT DF_chats_created_at DEFAULT SYSDATETIME(),
+          updated_at DATETIME2 NOT NULL CONSTRAINT DF_chats_updated_at DEFAULT SYSDATETIME(),
+          CONSTRAINT PK_chats PRIMARY KEY (chat_id)
+        );
+        CREATE INDEX idx_chats_usuario_updated ON dbo.chats (usuario_id, updated_at DESC);
+      END
+    `);
+    await req.query(`
+      IF EXISTS (SELECT 1 FROM sys.tables WHERE name = 'usuarios')
+         AND NOT EXISTS (
+           SELECT 1 FROM sys.foreign_keys
+           WHERE name = 'FK_chats_usuarios'
+             AND parent_object_id = OBJECT_ID('dbo.chats')
+         )
+      BEGIN
+        ALTER TABLE dbo.chats
+          ADD CONSTRAINT FK_chats_usuarios
+          FOREIGN KEY (usuario_id) REFERENCES dbo.usuarios(usuario_id);
+      END
+    `);
+
+    // ─── historial_mensajes (1 chat -> N mensajes) ─────────────────────────
     // `role` está delimitado con corchetes en el esquema real porque `ROLE`
     // es palabra reservada en T-SQL (funciones ROLE_ID, ROLE_NAME, etc).
     // La tabla además exige CHECK (isjson(content)) — el código siempre
@@ -292,12 +321,29 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
         [role] NVARCHAR(50) NOT NULL,
         content NVARCHAR(MAX) NOT NULL,
         created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
-        CONSTRAINT CK_historial_mensajes_content_json CHECK (ISJSON(content) = 1)
+        CONSTRAINT CK_historial_mensajes_content_json CHECK (ISJSON(content) = 1),
+        CONSTRAINT FK_historial_mensajes_chats FOREIGN KEY (chat_id) REFERENCES dbo.chats(chat_id) ON DELETE CASCADE
       );
     `);
     await req.query(`
       IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'idx_historial_chat')
       CREATE INDEX idx_historial_chat ON historial_mensajes (chat_id, created_at);
+    `);
+    await req.query(`
+      IF NOT EXISTS (
+        SELECT 1 FROM sys.foreign_keys
+        WHERE name = 'FK_historial_mensajes_chats'
+          AND parent_object_id = OBJECT_ID('dbo.historial_mensajes')
+      )
+      AND NOT EXISTS (
+        SELECT 1 FROM dbo.historial_mensajes hm
+        WHERE NOT EXISTS (SELECT 1 FROM dbo.chats c WHERE c.chat_id = hm.chat_id)
+      )
+      BEGIN
+        ALTER TABLE dbo.historial_mensajes
+          ADD CONSTRAINT FK_historial_mensajes_chats
+          FOREIGN KEY (chat_id) REFERENCES dbo.chats(chat_id) ON DELETE CASCADE;
+      END
     `);
 
     // ─── derivaciones_humano ───────────────────────────────────────────────

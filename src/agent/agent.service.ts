@@ -445,6 +445,10 @@ export class AgentService {
         'INSERT INTO historial_mensajes (chat_id, [role], content) VALUES ($1, $2, $3)',
         [chatId, role, stored],
       );
+      await this.db.query(
+        'UPDATE dbo.chats SET updated_at = SYSDATETIME() WHERE chat_id = $1',
+        [chatId],
+      );
     } catch (e) {
       const preview =
         stored.length > 300

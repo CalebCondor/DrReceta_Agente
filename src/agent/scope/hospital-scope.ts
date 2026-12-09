@@ -116,7 +116,7 @@ function aHospital(item: unknown): { id: number; nombre: string } | null {
  */
 export function leerClaimsDelToken(
   token: string | undefined,
-): { rol?: string; nombre?: string } {
+): { rol?: string; nombre?: string; sub?: number } {
   if (!token) return {};
 
   const partes = token.split('.');
@@ -127,9 +127,13 @@ export function leerClaimsDelToken(
       Buffer.from(partes[1], 'base64url').toString('utf-8'),
     ) as Record<string, unknown>;
 
-    const claims: { rol?: string; nombre?: string } = {};
+    const claims: { rol?: string; nombre?: string; sub?: number } = {};
     if (typeof payload['rol'] === 'string') claims.rol = payload['rol'];
     if (typeof payload['nombre'] === 'string') claims.nombre = payload['nombre'];
+    const subRaw = Number(payload['sub']);
+    if (Number.isFinite(subRaw) && subRaw > 0) {
+      claims.sub = Math.trunc(subRaw);
+    }
     return claims;
   } catch {
     return {};
